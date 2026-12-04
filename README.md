@@ -1,26 +1,36 @@
-# 📊 Dashboard de Llamadas de Emergencia (C5i Sonora)
+# Dashboard de llamadas al 911 de Sonora (C5i)
 
-Prototipo analítico y arquitectura basada en microservicios contenerizados para el procesamiento, almacenamiento masivo y visualización interactiva de más de 500,000 registros unificados de llamadas de emergencia (tanto **procedentes** como **improcedentes**) del 9-1-1 correspondientes al primer semestre de 2026.
+Un proyecto de Ciencia de Datos que empezó como "grafiquemos las llamadas del 911" y terminó siendo un pipeline MLOps completo: ETL, API, dashboard interactivo, tres modelos entrenados, tracking con MLflow y monitoreo de drift. Todo corre en Docker con unos cuantos `make`.
+
+Los datos son reales y abiertos: más de **800,000 llamadas** del C5i de Sonora en el primer semestre de 2026 (procedentes e improcedentes). Prototipo académico, no un sistema en operación.
 
 ---
 
-## 1. Problemática o Necesidad del Proyecto
-El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) de Sonora centraliza un volumen masivo de llamadas operativas. El proyecto busca procesar, almacenar y analizar más de **500,000 registros** del primer semestre de 2026 (incluyendo llamadas procedentes y de mal uso o improcedentes) para identificar tendencias de incidentes, evaluar el nivel de saturación de las líneas y facilitar la toma de decisiones estratégicas y de concientización ciudadana.
+## 1. De qué va esto
 
-**¿Por qué Machine Learning?** El dashboard responde "qué pasó"; los tres modelos del pipeline responden preguntas accionables: *¿cuántas llamadas llegarán mañana?* (planeación de turnos de operadores), *¿de qué tipo será la llamada entrante?* (enrutamiento al operador correcto) y *¿es probable que esta llamada sea mal uso?* (relevante porque el **38%** del volumen del 911 es improcedente). Los modelos se entrenan, versionan, sirven y monitorean bajo un ciclo MLOps completo (ver [docs/mlops.md](docs/mlops.md)).
+El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) centraliza todas las emergencias de Sonora. El proyecto procesa y analiza ese volumen para ver patrones: cuándo llegan más llamadas, de qué tipo, de dónde, y cuántas son mal uso (spoiler: el **38%**).
+
+**¿Y para qué los modelos?** Porque un dashboard te dice qué pasó, pero tres preguntas más útiles necesitan ML:
+
+- *¿Cuántas llamadas van a llegar mañana?* → para planear turnos de operadores
+- *¿De qué tipo será la llamada entrante?* → para enrutarla al operador correcto
+- *¿Esta llamada que acaba de entrar es probablemente una broma?* → el 38% del volumen lo amerita
+
+El detalle de cada modelo está en [docs/mlops.md](docs/mlops.md).
 
 ---
 
 ## 2. Arquitectura
-El proyecto está completamente containerizado con **Docker Compose** y se compone de 5 contenedores:
 
-| Contenedor | Tecnología | Función |
+Todo está containerizado con **Docker Compose**. Son 5 contenedores:
+
+| Contenedor | Tecnología | Qué hace |
 |---|---|---|
-| `postgres_db` | PostgreSQL 15 | Almacena los registros de llamadas en un volumen persistente (`pgdata`). |
-| `container_api_ubuntu` | FastAPI | API RESTful: consultas analíticas **y endpoints de predicción** (`/api/predict/*`). |
-| `container_python_dash` | Dash & Plotly | Dashboard web interactivo que consume la API por HTTP. |
+| `postgres_db` | PostgreSQL 15 | Guarda las llamadas en un volumen persistente (`pgdata`). |
+| `container_api_ubuntu` | FastAPI | Consultas analíticas + endpoints de predicción (`/api/predict/*`). |
+| `container_python_dash` | Dash & Plotly | El dashboard web; consume la API por HTTP. |
 | `container_mlflow` | MLflow | Tracking de experimentos y registro de modelos (UI en :5001). |
-| `c5i_trainer` | scikit-learn | Entrenamiento bajo demanda de los 3 modelos (`make train`). |
+| `c5i_trainer` | scikit-learn | Entrena los 3 modelos bajo demanda (`make train`). |
 
 ```mermaid
 flowchart LR
@@ -63,27 +73,29 @@ flowchart LR
     USER -->|"localhost:8050"| DASH
 ```
 
-**Flujo general:**
-1. **Extracción:** `descargar_datos.py` descarga los archivos Excel del portal de Sonora y el GeoJSON de municipios hacia `data/` (solo los que falten).
-2. **Transformación y carga:** `carga_datos.py` limpia los datos y los carga en PostgreSQL. `pipeline.py` ejecuta ambos pasos en orden (`make etl`).
-3. **Entrenamiento (ML):** `make train` corre el contenedor `trainer`, que entrena 3 modelos (forecast de volumen, clasificación de incidentes, detector de llamadas improcedentes), registra los experimentos en **MLflow** y exporta los artefactos a `models/`.
-4. **Servicio:** La API (FastAPI) consulta PostgreSQL, lee el GeoJSON desde `./data` y sirve predicciones desde `./models`.
-5. **Visualización:** El dashboard (Dash) consume la API por HTTP e incluye el panel **PREDICCIÓN (ML)**; el usuario lo abre en `http://localhost:8050`.
-6. **Monitoreo:** `make monitor` genera un reporte de *data drift* con Evidently en `reports/drift_report.html`.
+**El flujo, en corto:**
+1. `descargar_datos.py` baja los Excel del portal de Sonora y el GeoJSON a `data/` (solo lo que falte).
+2. `carga_datos.py` limpia y carga todo a PostgreSQL (`pipeline.py` corre los dos pasos: `make etl`).
+3. `make train` levanta el `trainer`, entrena los 3 modelos, los registra en MLflow y deja los artefactos en `models/`.
+4. La API consulta PostgreSQL, lee el GeoJSON de `./data` y sirve predicciones desde `./models`.
+5. El dashboard consume la API por HTTP; se abre en `http://localhost:8050` y tiene el panel **PREDICCIÓN (ML)**.
+6. `make monitor` genera el reporte de *data drift* con Evidently en `reports/drift_report.html`.
 
 ---
 
-## 3. Fuentes de Datos
+## 3. De dónde salen los datos
+
 * **Llamadas Procedentes 911:** [Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/Llamadas%20Procedentes%20911)
 * **Llamadas Improcedentes 911:** [Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/Llamadas%20Improcedentes%20911)
 * **Geometría de Municipios:** [PhantomInsights México GeoJSON (Sonora)](https://github.com/PhantomInsights/mexico-geojson/blob/main/2023/states/Sonora.json)
 
-> **Nota:** Actualmente solo se incluyen las **llamadas improcedentes del segundo trimestre de 2026**, ya que los registros del primer trimestre presentaron inconsistencias en su estructura. Los trimestres restantes se integrarán conforme se valide su integridad.
+> **Ojo:** por ahora solo están las **improcedentes del segundo trimestre de 2026**. Los archivos del primer trimestre venían con la estructura movida; se integran conforme se validen.
 
 ---
 
-## 4. Inicio Rápido
-**Requisitos:** Docker, Python 3.10+ y GNU Make (incluido en WSL y la mayoría de distribuciones Linux).
+## 4. Inicio rápido
+
+**Necesitas:** Docker, Python 3.10+ y GNU Make (ya viene en WSL y casi cualquier Linux).
 
 ```bash
 cp .env.example .env   # define las credenciales de PostgreSQL
@@ -99,11 +111,12 @@ make monitor           # reporte de data drift → reports/drift_report.html
 * **API (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
 * **MLflow:** [http://localhost:5001](http://localhost:5001)
 
-Consulta la [guía de instalación](docs/instalacion.md) para el detalle de cada paso, todos los comandos `make` y la solución de problemas comunes.
+Si algo truena, la [guía de instalación](docs/instalacion.md) tiene el detalle paso a paso, todos los comandos `make` y los errores comunes.
 
 ---
 
 ## 5. Documentación
+
 | Documento | Contenido |
 |---|---|
 | [Instalación y ejecución](docs/instalacion.md) | Pasos detallados, comandos `make` y solución de problemas. |
@@ -112,12 +125,13 @@ Consulta la [guía de instalación](docs/instalacion.md) para el detalle de cada
 | [Base de datos](docs/base-de-datos.md) | Esquema de las tablas y reglas de normalización. |
 | [Pipeline MLOps](docs/mlops.md) | Modelos, etapas MLOps, evaluación y monitoreo. |
 | [Plan del proyecto](docs/plan-mlops.md) | Diseño y decisiones del pipeline de ML. |
-| [Artículo en Medium](docs/medium-article.md) | Borrador del artículo técnico publicado. |
+| [Artículo en Medium](docs/medium-article.md) | Borrador del artículo técnico (misma historia, contada más suelto). |
 
 ---
 
-## 6. Estructura del Proyecto
-Estructura inspirada en **Cookiecutter Data Science v2**:
+## 6. Estructura del proyecto
+
+Va más o menos como **Cookiecutter Data Science v2**:
 
 ```text
 proyecto-c5i/
