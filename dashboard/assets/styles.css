@@ -1,0 +1,321 @@
+/* Dashboard C5i Sonora — estilos globales (Dash carga assets/ automáticamente) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy-900: #0b1220;
+    --navy-700: #1e293b;
+    --blue: #38bdf8;
+    --red: #fb7185;
+    --teal: #34d399;
+    --amber: #fbbf24;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+    background: linear-gradient(120deg, var(--navy-900) 0%, var(--navy-700) 55%, #164e63 100%);
+    color: #fff;
+    padding: 34px 24px 70px;
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.header-inner h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.header-sub {
+    margin: 6px 0 0;
+    color: #7dd3fc;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.header-desc {
+    max-width: 780px;
+    margin: 14px 0 0;
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.header-badge {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #e2e8f0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Layout ---------- */
+.page-content {
+    max-width: 1400px;
+    margin: -44px auto 48px;
+    padding: 0 24px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--blue);
+}
+
+.section-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: -8px 0 16px;
+}
+
+/* ---------- KPI cards ---------- */
+.kpi-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.kpi-card {
+    flex: 1 1 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    border-top: 3px solid var(--accent, var(--blue));
+    min-width: 160px;
+}
+
+.kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* ---------- Filtros ---------- */
+.filters-bar {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 8px;
+}
+
+.filter-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+/* ---------- Grids de gráficas ---------- */
+.chart-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.chart-half {
+    flex: 1 1 45%;
+    min-width: 400px;
+}
+
+.chart-full {
+    flex: 1 1 100%;
+}
+
+/* ---------- Componentes Dash ---------- */
+.dash-dropdown .Select-control,
+.dash-dropdown .Select-multi-value-wrapper,
+.dash-dropdown .Select-menu-outer {
+    font-size: 13.5px;
+}
+
+.DateInput_input {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.DateRangePickerInput {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dash-input, input[type="number"] {
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 14px;
+}
+
+.js-plotly-plot .plotly .modebar {
+    right: 8px;
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Overrides componentes Dash 4.x ---------- */
+.dash-dropdown-trigger,
+.dash-dropdown-grid-container {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+.dash-dropdown-value,
+.dash-dropdown-placeholder,
+.dash-dropdown-value-count {
+    color: var(--text) !important;
+}
+
+.dash-dropdown-value-item {
+    background: #e0f2fe !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+.dash-dropdown-content,
+.dash-dropdown-options {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+.dash-dropdown-option {
+    color: var(--text) !important;
+    background: var(--surface) !important;
+}
+
+.dash-dropdown-option:hover,
+.dash-dropdown-option[aria-selected="true"] {
+    background: #f1f5f9 !important;
+}
+
+.dash-dropdown-search input,
+.dash-dropdown-search {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+}
+
+.dash-dropdown-trigger-icon,
+.dash-dropdown-clear {
+    color: var(--text-muted) !important;
+}
+
+.dash-datepicker-input,
+.dash-datepicker-input-wrapper,
+.DateRangePickerInput,
+.DateInput_input,
+.dash-input, input[type="number"] {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+.dash-datepicker-input::placeholder,
+.DateInput_input::placeholder {
+    color: var(--text-muted) !important;
+}
+
+.dash-datepicker-calendar,
+.dash-datepicker-calendar-container {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+.dash-slider-track { background: #e2e8f0 !important; }
+.dash-slider-range { background: var(--blue) !important; }
+.dash-slider-thumb { border-color: var(--blue) !important; background: var(--surface) !important; }
+.dash-slider-tooltip { background: var(--surface) !important; color: var(--text) !important; }
+.dash-slider-mark { color: var(--text-muted) !important; }
+
+/* dcc.Loading: spinner centrado verticalmente. El min-height va solo en el
+   div del spinner (existe únicamente durante la carga); si fuera en el wrapper
+   dejaría un hueco de 520px cuando el panel está oculto (display:none). */
+.panel-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 520px;
+    width: 100%;
+}
