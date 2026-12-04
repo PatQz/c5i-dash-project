@@ -1,12 +1,15 @@
 # Borrador: Artículo para Medium
 
-> **Instrucciones de uso:** copiar este contenido a Medium. Los marcadores `[IMAGEN: ...]` indican dónde insertar capturas de pantalla (dashboard, MLflow UI, Swagger, reporte de drift).
+> **Instrucciones de uso:** copiar este contenido a Medium. Las imágenes ya están insertadas como preview (archivos en `docs/img/`); en Medium súbelas de nuevo una por una en el mismo lugar (Medium no acepta rutas locales).
 
 ---
 
 # Del Excel al modelo en producción: le metí MLOps a 860,000 llamadas del 911 en Sonora
 
 *Cómo convertí un dashboard de llamadas del C5i en un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, y con varios golpes en el camino.*
+
+![Smartphone marcando el número 911](img/portada-911.jpg)
+*Foto: Image Hunter / Pexels*
 
 ## 1. De qué va esto
 
@@ -77,7 +80,8 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 `make train` levanta un contenedor `trainer` que entrena los tres modelos y registra cada corrida en MLflow: hiperparámetros, métricas, baseline y el modelo serializado. Los tres quedaron versionados en el Model Registry (`c5i-forecast`, `c5i-clasificacion`, `c5i-improcedente`).
 
-[IMAGEN: captura de MLflow UI mostrando los 3 runs y sus métricas]
+![El experimento c5i-sonora-911 en MLflow: cada modelo registrado como run con sus métricas](img/mlflow.png)
+*Los tres modelos versionados en MLflow: cada entrenamiento queda como un run con parámetros y métricas.*
 
 Detalle de diseño: el tracking es *best-effort*; si MLflow no responde, el entrenamiento sigue y exporta los artefactos igual. El pipeline no debería depender de su propia infraestructura de observabilidad.
 
@@ -111,15 +115,24 @@ El forecast en producción es **recursivo**: la predicción del día N se convie
 
 La parte que más disfruté construir fue el panel interactivo del dashboard: mueves un slider de hora, eliges día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio, el modelo estima **65.4% de probabilidad de improcedencia** (tiene sentido: los sábados por la noche es cuando más bromas llegan al 911). El mismo panel tiene un heatmap día × hora comparando lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es validación visual de que el modelo aprendió el patrón, no ruido.
 
-[IMAGEN: captura de Swagger /docs probando /api/predict/improcedente]
-[IMAGEN: panel "PREDICCIÓN" del dashboard con la gráfica de forecast]
-[IMAGEN: widget del velocímetro + heatmaps predicho vs observado]
+![Swagger UI de la API con los endpoints de predicción](img/swagger.png)
+*La API expone los modelos como endpoints REST documentados en /docs.*
+
+![El panel PREDICCIÓN del dashboard: histórico y pronóstico de 14 días](img/dash-forecast.png)
+*El forecast en producción: histórico real (gris) contra el pronóstico recursivo (amarillo).*
+
+![Widget interactivo: velocímetro de probabilidad y clasificador top-3](img/dash-widgets.png)
+*El widget en vivo: sábado 20h, junio → 65.4% de probabilidad de mal uso, y abajo la tasa real observada (54.3%).*
+
+![Heatmaps día por hora: lo que predice el modelo contra la tasa real](img/dash-heatmaps.png)
+*Predicha (izquierda) vs. observada en los datos (derecha): que coincidan es la validación visual del modelo.*
 
 ### 4.5 Monitoreo con Evidently
 
 `make monitor` corre Evidently comparando la distribución de las features del periodo de entrenamiento (ene–may) contra el más reciente (junio) y genera `reports/drift_report.html`. Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo detecta.
 
-[IMAGEN: captura del reporte de drift]
+![Reporte de data drift de Evidently](img/drift.png)
+*El reporte de drift: compara la distribución de cada feature entre el periodo de entrenamiento y el mes más reciente.*
 
 ## 5. Qué aprendí (además de ML)
 
