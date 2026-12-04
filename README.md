@@ -1,8 +1,8 @@
 # Dashboard de llamadas al 911 de Sonora (C5i)
 
-Un proyecto de Ciencia de Datos que empezó como "grafiquemos las llamadas del 911" y terminó siendo un pipeline MLOps completo: ETL, API, dashboard interactivo, tres modelos entrenados, tracking con MLflow y monitoreo de drift. Todo corre en Docker con unos cuantos `make`.
+Más de 800,000 llamadas reales del 911 de Sonora (primer semestre de 2026), procesadas con un pipeline completo: ETL, API en FastAPI, dashboard en Dash y tres modelos de ML versionados en MLflow. Todo corre en Docker con unos cuantos `make`.
 
-Los datos son reales y abiertos: más de **800,000 llamadas** del C5i de Sonora en el primer semestre de 2026 (procedentes e improcedentes). Prototipo académico, no un sistema en operación.
+Los datos son abiertos (portal de datos del estado) e incluyen procedentes e improcedentes. Prototipo académico, no un sistema en operación.
 
 ---
 
