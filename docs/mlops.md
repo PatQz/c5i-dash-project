@@ -6,14 +6,14 @@ Este documento describe cómo el proyecto aplica cada etapa del ciclo de vida de
 
 ## Marco del proyecto
 
-Se trata de una **experimentación aplicada** (prototipo académico) sobre datos abiertos reales del [portal de datos de Sonora](https://datos.sonora.gob.mx) — no es un sistema en operación del C5i. El objetivo es demostrar un ciclo MLOps completo y reproducible: de datos crudos a modelos versionados, desplegados y monitoreados.
+Se trata de una **experimentación aplicada** (prototipo académico) sobre datos abiertos reales del [portal de datos de Sonora](https://datos.sonora.gob.mx), no es un sistema en operación del C5i. El objetivo es demostrar un ciclo MLOps completo y reproducible: de datos crudos a modelos versionados, desplegados y monitoreados.
 
 ## Estructura (Cookiecutter Data Science v2, adaptada)
 
 ```
 ml/                       # Paquete de modelado
 ├── config.py             # Rutas (data/, models/, reports/), conexión DB, constantes
-├── features.py           # Ingeniería de características — ÚNICA fuente de verdad
+├── features.py           # Ingeniería de características: ÚNICA fuente de verdad
 ├── modeling/
 │   ├── train_forecast.py       # Modelo 1: pronóstico de volumen diario
 │   ├── train_clasificacion.py  # Modelo 2: tipo de incidente (multiclase)
@@ -35,7 +35,7 @@ ml/                       # Paquete de modelado
 
 **Por qué Gradient Boosting (sklearn):** captura relaciones no lineales e interacciones (p.ej. "sábado de noche" ≠ "martes de mañana"), no requiere escalado de features y rinde bien en datasets tabulares chicos/medianos.
 
-**Por qué esas variables:** se eligieron por (a) señal de dominio — el patrón horario/semanal del 911 es fuerte y el municipio cambia la mezcla de incidentes; y (b) disponibilidad en el momento de la predicción. El modelo 3 ilustra la restricción: las improcedentes solo traen `fecha`, `hora`, `motivo`, así que solo se puede predecir con lo que ambas clases comparten.
+**Por qué esas variables:** se eligieron por (a) señal de dominio, el patrón horario/semanal del 911 es fuerte y el municipio cambia la mezcla de incidentes; y (b) disponibilidad en el momento de la predicción. El modelo 3 ilustra la restricción: las improcedentes solo traen `fecha`, `hora`, `motivo`, así que solo se puede predecir con lo que ambas clases comparten.
 
 ## Etapas MLOps → implementación
 
@@ -43,7 +43,7 @@ ml/                       # Paquete de modelado
 |---|---|---|
 | **Definición del problema** | README + hipótesis por modelo (arriba) | `README.md` |
 | **Ingesta de datos** | `etl/` descarga Excel del portal + GeoJSON → PostgreSQL | `make etl`, `data/raw/` |
-| **Feature engineering** | `ml/features.py` — única fuente para train y serving (evita *training-serving skew*) | `ml/features.py` |
+| **Feature engineering** | `ml/features.py`: única fuente para train y serving (evita *training-serving skew*) | `ml/features.py` |
 | **Entrenamiento** | `ml/modeling/train_*.py` orquestados por `train_all.py` | `make train` |
 | **Evaluación** | Métricas vs **baseline explícito** (media móvil / clase mayoritaria / azar) | `models/metrics.json`, MLflow UI |
 | **Tracking** | MLflow: params, métricas y artefactos por run; experimento `c5i-sonora-911` | http://localhost:5001 |
@@ -56,7 +56,7 @@ ml/                       # Paquete de modelado
 
 - **Forecast → split temporal** (`CORTE_TEST = 2026-06-01`): entrena ene–may, evalúa junio. En series de tiempo el split aleatorio produce *leakage*: el modelo vería datos de "después" para predecir "antes".
 - **Clasificación e improcedente → split aleatorio estratificado 80/20**: cada fila es una llamada independiente; `stratify` preserva la proporción de clases.
-- **Baselines:** cada modelo reporta su baseline — si no lo supera, el modelo no aporta:
+- **Baselines:** cada modelo reporta su baseline; si no lo supera, el modelo no aporta:
   - forecast vs. media móvil 7d
   - clasificación vs. clase mayoritaria (accuracy ingenuo ~56%)
   - improcedente vs. azar (ROC-AUC = 0.5)
@@ -90,7 +90,7 @@ El dashboard tiene tres heatmaps día × hora que se parecen pero miden cosas di
 | **Tasa observada** (panel ML, derecha) | `improcedentes ÷ total` | ¿Qué *fracción* de las llamadas de ese momento son mal uso? |
 | **Predicha por el modelo** (panel ML, izquierda) | Probabilidad del modelo | ¿Qué aprendió el modelo? Debe verse igual que la observada. |
 
-**Ejemplo concreto — las 3:00 AM:** la celda de "concentración" es fría porque llegan pocas llamadas improcedentes (hay pocas llamadas en general). Pero la celda de "tasa observada" puede ser caliente: de las pocas llamadas que entran a esa hora, gran parte son bromas o colgadas. Uno es "dónde hay más cantidad", el otro "dónde hay más riesgo proporcional".
+**Ejemplo concreto (las 3:00 AM):** la celda de "concentración" es fría porque llegan pocas llamadas improcedentes (hay pocas llamadas en general). Pero la celda de "tasa observada" puede ser caliente: de las pocas llamadas que entran a esa hora, gran parte son bromas o colgadas. Uno es "dónde hay más cantidad", el otro "dónde hay más riesgo proporcional".
 
 El par predicho-vs-observado del panel ML es la validación visual del serving: que ambos mapas coincidan demuestra que el modelo reprodujo el patrón real.
 

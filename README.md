@@ -5,7 +5,9 @@ Prototipo analítico y arquitectura basada en microservicios contenerizados para
 ---
 
 ## 1. Problemática o Necesidad del Proyecto
-El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) de Sonora centraliza un volumen masivo de llamadas operativas. El proyecto busca procesar, almacenar y analizar más de **500,000 registros** del primer semestre de 2026 —incluyendo llamadas procedentes y de mal uso o improcedentes— para identificar tendencias de incidentes, evaluar el nivel de saturación de las líneas y facilitar la toma de decisiones estratégicas y de concientización ciudadana.
+El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) de Sonora centraliza un volumen masivo de llamadas operativas. El proyecto busca procesar, almacenar y analizar más de **500,000 registros** del primer semestre de 2026 (incluyendo llamadas procedentes y de mal uso o improcedentes) para identificar tendencias de incidentes, evaluar el nivel de saturación de las líneas y facilitar la toma de decisiones estratégicas y de concientización ciudadana.
+
+**¿Por qué Machine Learning?** El dashboard responde "qué pasó"; los tres modelos del pipeline responden preguntas accionables: *¿cuántas llamadas llegarán mañana?* (planeación de turnos de operadores), *¿de qué tipo será la llamada entrante?* (enrutamiento al operador correcto) y *¿es probable que esta llamada sea mal uso?* (relevante porque el **38%** del volumen del 911 es improcedente). Los modelos se entrenan, versionan, sirven y monitorean bajo un ciclo MLOps completo (ver [docs/mlops.md](docs/mlops.md)).
 
 ---
 
