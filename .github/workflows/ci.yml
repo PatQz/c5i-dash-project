@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # Solo las deps necesarias para los tests unitarios (sin mlflow/evidently)
+      - name: Instalar dependencias de test
+        run: pip install pandas scikit-learn joblib sqlalchemy pytest
+
+      - name: Tests unitarios (features + contrato de inferencia)
+        run: python -m pytest tests/ -q
+
+      - name: Construir imágenes Docker (validación de Dockerfiles)
+        run: docker compose build
