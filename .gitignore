@@ -226,3 +226,6 @@ data/
 mlruns/
 reports/
 models/*.joblib
+
+# macOS
+.DS_Store
