@@ -10,13 +10,15 @@ El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Int
 ---
 
 ## 2. Arquitectura
-El proyecto está completamente containerizado con **Docker Compose** y se compone de 3 contenedores:
+El proyecto está completamente containerizado con **Docker Compose** y se compone de 5 contenedores:
 
 | Contenedor | Tecnología | Función |
 |---|---|---|
 | `postgres_db` | PostgreSQL 15 | Almacena los registros de llamadas en un volumen persistente (`pgdata`). |
-| `container_api_ubuntu` | FastAPI | API RESTful que consulta PostgreSQL y entrega los datos en JSON. |
+| `container_api_ubuntu` | FastAPI | API RESTful: consultas analíticas **y endpoints de predicción** (`/api/predict/*`). |
 | `container_python_dash` | Dash & Plotly | Dashboard web interactivo que consume la API por HTTP. |
+| `container_mlflow` | MLflow | Tracking de experimentos y registro de modelos (UI en :5001). |
+| `c5i_trainer` | scikit-learn | Entrenamiento bajo demanda de los 3 modelos (`make train`). |
 
 ```mermaid
 flowchart LR
@@ -27,7 +29,7 @@ flowchart LR
 
     subgraph ETL["ETL local: make etl"]
         DESC["descargar_datos.py<br/>Extracción"]
-        DATOS[("datos/<br/>caché local")]
+        DATOS[("data/<br/>caché local")]
         CARGA["carga_datos.py<br/>Transformación y carga"]
     end
 
@@ -35,8 +37,12 @@ flowchart LR
         DB[("PostgreSQL 15<br/>postgres_db :5432")]
         API["API FastAPI<br/>container_api_ubuntu :8000"]
         DASH["Dashboard Dash / Plotly<br/>container_python_dash :8050"]
+        MLF["MLflow<br/>container_mlflow :5001"]
+        TRAIN["ml/ trainer<br/>c5i_trainer (make train)"]
     end
 
+    MOD["models/<br/>*.joblib + metrics.json"]
+    REP["reports/<br/>drift_report.html"]
     USER(["Usuario<br/>navegador web"])
 
     PORTAL --> DESC
@@ -45,16 +51,23 @@ flowchart LR
     DATOS --> CARGA
     CARGA -->|"SQL - localhost:5432"| DB
     DB -->|"Consultas SQL"| API
-    DATOS -.->|"Volumen ./datos<br/>GeoJSON"| API
+    DATOS -.->|"Volumen ./data<br/>GeoJSON"| API
     API -->|"JSON vía HTTP"| DASH
+    DB --> TRAIN
+    TRAIN --> MLF
+    TRAIN --> MOD
+    TRAIN --> REP
+    MOD --> API
     USER -->|"localhost:8050"| DASH
 ```
 
 **Flujo general:**
-1. **Extracción:** `descargar_datos.py` descarga los archivos Excel del portal de Sonora y el GeoJSON de municipios hacia `datos/` (solo los que falten).
+1. **Extracción:** `descargar_datos.py` descarga los archivos Excel del portal de Sonora y el GeoJSON de municipios hacia `data/` (solo los que falten).
 2. **Transformación y carga:** `carga_datos.py` limpia los datos y los carga en PostgreSQL. `pipeline.py` ejecuta ambos pasos en orden (`make etl`).
-3. **Servicio:** La API (FastAPI) consulta PostgreSQL y lee el GeoJSON desde el volumen compartido `./datos`.
-4. **Visualización:** El dashboard (Dash) consume la API por HTTP y el usuario lo abre en `http://localhost:8050`.
+3. **Entrenamiento (ML):** `make train` corre el contenedor `trainer`, que entrena 3 modelos (forecast de volumen, clasificación de incidentes, detector de llamadas improcedentes), registra los experimentos en **MLflow** y exporta los artefactos a `models/`.
+4. **Servicio:** La API (FastAPI) consulta PostgreSQL, lee el GeoJSON desde `./data` y sirve predicciones desde `./models`.
+5. **Visualización:** El dashboard (Dash) consume la API por HTTP e incluye el panel **PREDICCIÓN (ML)**; el usuario lo abre en `http://localhost:8050`.
+6. **Monitoreo:** `make monitor` genera un reporte de *data drift* con Evidently en `reports/drift_report.html`.
 
 ---
 
@@ -75,11 +88,14 @@ cp .env.example .env   # define las credenciales de PostgreSQL
 make install           # instala las dependencias del ETL
 make db                # levanta PostgreSQL
 make etl               # descarga los datos y los carga en PostgreSQL
-make up                # levanta la API y el dashboard
+make up                # levanta la API, el dashboard y MLflow
+make train             # entrena los 3 modelos de ML → models/ + MLflow
+make monitor           # reporte de data drift → reports/drift_report.html
 ```
 
 * **Dashboard:** [http://localhost:8050](http://localhost:8050)
 * **API (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
+* **MLflow:** [http://localhost:5001](http://localhost:5001)
 
 Consulta la [guía de instalación](docs/instalacion.md) para el detalle de cada paso, todos los comandos `make` y la solución de problemas comunes.
 
@@ -92,20 +108,37 @@ Consulta la [guía de instalación](docs/instalacion.md) para el detalle de cada
 | [Endpoints de la API](docs/api.md) | Lista de endpoints y parámetros de filtrado. |
 | [Dashboard](docs/dashboard.md) | Filtros y descripción de cada visualización. |
 | [Base de datos](docs/base-de-datos.md) | Esquema de las tablas y reglas de normalización. |
+| [Pipeline MLOps](docs/mlops.md) | Modelos, etapas MLOps, evaluación y monitoreo. |
+| [Plan del proyecto](docs/plan-mlops.md) | Diseño y decisiones del pipeline de ML. |
+| [Artículo en Medium](docs/medium-article.md) | Borrador del artículo técnico publicado. |
 
 ---
 
 ## 6. Estructura del Proyecto
+Estructura inspirada en **Cookiecutter Data Science v2**:
+
 ```text
 proyecto-c5i/
-├── datos/                  # Generado por `make etl` (excluido de git)
-├── api/                    # API FastAPI (Dockerfile, main.py)
-├── dashboard/              # Dashboard Dash (Dockerfile, app.py)
+├── data/                   # Generado por `make etl` (excluido de git)
+│   ├── raw/                # Excel originales del portal de Sonora
+│   ├── external/           # GeoJSON de municipios
+│   └── processed/
+├── api/                    # API FastAPI (Dockerfile, main.py + endpoints /api/predict/*)
+├── dashboard/              # Dashboard Dash (Dockerfile, app.py + panel ML)
 ├── docs/                   # Documentación detallada
 ├── etl/
 │   ├── descargar_datos.py  # Extracción
 │   ├── carga_datos.py      # Transformación y carga
 │   └── pipeline.py         # Orquesta ambos pasos
+├── ml/                     # Paquete de modelado
+│   ├── config.py           # Rutas y constantes (única fuente)
+│   ├── features.py         # Feature engineering compartido train↔API
+│   ├── modeling/           # train_*.py, predict.py, train_all.py
+│   └── monitoring.py       # Reporte de drift con Evidently
+├── models/                 # Artefactos exportados por `make train`
+├── reports/                # Reportes de monitoreo (excluido de git)
+├── mlruns/                 # Artefactos de MLflow (excluido de git)
+├── tests/                  # Tests unitarios (pytest)
 ├── .env.example
 ├── Makefile
 ├── requirements.txt
