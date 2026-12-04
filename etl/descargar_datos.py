@@ -2,11 +2,19 @@ import os
 import requests
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATOS_DIR = os.path.join(ROOT_DIR, 'datos')
+RAW_DIR = os.path.join(ROOT_DIR, 'data', 'raw')
+EXTERNAL_DIR = os.path.join(ROOT_DIR, 'data', 'external')
+
+# El portal de datos de Sonora bloquea el User-Agent por defecto de requests/curl
+# (responde HTTP 403/500). Se usa un UA de navegador para que la descarga sea reproducible.
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+}
 
 def descargar_archivos():
-    # Asegurar que la carpeta 'datos' exista en la raíz del proyecto
-    os.makedirs(DATOS_DIR, exist_ok=True)
+    # Asegurar que la carpeta 'data/raw' exista en la raíz del proyecto
+    os.makedirs(RAW_DIR, exist_ok=True)
     
     # Diccionario con los enlaces de descarga directa hacia los archivos Excel o CSV del portal de Sonora
     # (Reemplaza los textos de ejemplo por las URLs directas que obtengas del portal)
@@ -18,13 +26,13 @@ def descargar_archivos():
     }
     
     for nombre_archivo, url in urls.items():
-        ruta_destino = os.path.join(DATOS_DIR, nombre_archivo)
+        ruta_destino = os.path.join(RAW_DIR, nombre_archivo)
         
         # Evitar descargar si el archivo ya existe localmente
         if not os.path.exists(ruta_destino):
             print(f"📥 Descargando {nombre_archivo} desde el portal de Sonora...")
             try:
-                response = requests.get(url, timeout=30)
+                response = requests.get(url, headers=HEADERS, timeout=60)
                 if response.status_code == 200:
                     with open(ruta_destino, 'wb') as f:
                         f.write(response.content)
@@ -34,12 +42,12 @@ def descargar_archivos():
             except Exception as e:
                 print(f"❌ Excepción durante la descarga de {nombre_archivo}: {e}")
         else:
-            print(f"📂 El archivo {nombre_archivo} ya existe localmente en 'datos/'.")
+            print(f"📂 El archivo {nombre_archivo} ya existe localmente en 'data/raw/'.")
 
 def descargar_geojson_sonora():
     url = "https://raw.githubusercontent.com/PhantomInsights/mexico-geojson/refs/heads/main/2023/states/Sonora.json"
 
-    output_dir = DATOS_DIR
+    output_dir = EXTERNAL_DIR
     output_path = os.path.join(output_dir, "sonora_municipios.geojson")
     
     # Crear la carpeta data si no existe

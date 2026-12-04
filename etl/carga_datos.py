@@ -23,12 +23,12 @@ def procesar_y_cargar():
     # evitar registros duplicados al repetir el proceso.
 
     # Rutas de archivos procedentes
-    proc_1 = os.path.join(ROOT_DIR, 'datos', 'Llamadas Procedentes 911 primer trimestre 2026.xlsx')
-    proc_2 = os.path.join(ROOT_DIR, 'datos', 'Llamadas Procedentes 911 segundo trimestre 2026.xlsx')
+    proc_1 = os.path.join(ROOT_DIR, 'data', 'raw', 'Llamadas Procedentes 911 primer trimestre 2026.xlsx')
+    proc_2 = os.path.join(ROOT_DIR, 'data', 'raw', 'Llamadas Procedentes 911 segundo trimestre 2026.xlsx')
     
     # Rutas de archivos improcedentes
-    #improc_1 = os.path.join(ROOT_DIR, 'datos', 'Llamadas Improcedentes 911 primer trimestre 2026.xlsx')
-    improc_2 = os.path.join(ROOT_DIR, 'datos', 'Llamadas Improcedentes 911 segundo trimestre 2026.xlsx')
+    #improc_1 = os.path.join(ROOT_DIR, 'data', 'raw', 'Llamadas Improcedentes 911 primer trimestre 2026.xlsx')
+    improc_2 = os.path.join(ROOT_DIR, 'data', 'raw', 'Llamadas Improcedentes 911 segundo trimestre 2026.xlsx')
     
     # ==========================================
     # 1. PROCESAR LLAMADAS PROCEDENTES
@@ -76,7 +76,7 @@ def procesar_y_cargar():
         df_proc.to_sql('llamadas_c5i_procedentes', engine, if_exists='replace', index=False, chunksize=10000)
         print("¡Tabla 'llamadas_c5i_procedentes' cargada con éxito!")
     else:
-        print("⚠️ Faltan archivos de llamadas procedentes en la carpeta 'datos/'.")
+        print("⚠️ Faltan archivos de llamadas procedentes en la carpeta 'data/raw/'.")
 
     # ==========================================
     # 2. PROCESAR LLAMADAS IMPROCEDENTES

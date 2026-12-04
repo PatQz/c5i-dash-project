@@ -6,7 +6,7 @@ except ImportError:
     from etl.carga_datos import procesar_y_cargar
 
 def ejecutar_pipeline():
-    # Los archivos existentes en datos/ actúan como caché local:
+    # Los archivos existentes en data/ actúan como caché local:
     # solo se descargan los que falten antes de cargar a PostgreSQL.
     print("=== Fase 1: Descarga de datos ===")
     descargar_archivos()

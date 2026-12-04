@@ -220,4 +220,9 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Datos descargados por el ETL (make etl)
-datos/
+data/
+
+# Artefactos de ML y tracking (make train / make monitor)
+mlruns/
+reports/
+models/*.joblib
