@@ -17,6 +17,9 @@ Este proyecto le mete un ciclo MLOps completo a un dataset bastante interesante:
 
 Ya tenía un dashboard que graficaba estos datos, pero un dashboard solo te dice "qué pasó". Yo quería que el proyecto respondiera preguntas más útiles:
 
+![El dashboard original: KPIs, evolución temporal, heatmap día por hora, perfil del reportante y mapa de municipios](img/dash-general.png)
+*El punto de partida: el dashboard exploratorio que ya graficaba las 800,000+ llamadas.*
+
 1. **¿Cuántas llamadas van a llegar mañana?** → para planear turnos de operadores
 2. **¿De qué tipo será esta llamada?** → para enrutarla al operador correcto
 3. **¿Esta llamada que acaba de entrar es probablemente una broma o mal uso?** → porque resulta que el 38% de las llamadas al 911 son improcedentes. Treinta y ocho por ciento.
@@ -39,17 +42,7 @@ Moraleja: la reproducibilidad también se pelea contra fuentes de datos hostiles
 
 Todo corre en Docker Compose, cinco servicios:
 
-```mermaid
-flowchart LR
-    ETL["etl/<br/>(make etl)"] --> DB[("PostgreSQL")]
-    DB --> API["FastAPI :8000"]
-    API --> DASH["Dash :8050"]
-    DB --> TRAIN["ml/ trainer<br/>(make train)"]
-    TRAIN --> MLF["MLflow :5001"]
-    TRAIN --> MOD["models/*.joblib"]
-    MOD --> API
-    TRAIN --> REP["reports/<br/>drift.html"]
-```
+![Diagrama de arquitectura: ETL carga a PostgreSQL, el trainer genera modelos, la API los sirve y el dashboard los consume](img/arquitectura.png)
 
 | Servicio | Qué hace |
 |---|---|
