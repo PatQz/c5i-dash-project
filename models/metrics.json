@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "trained_at": "2026-12-03T20:02:36.556399+00:00",
+  "modelos": {
+    "forecast": {
+      "archivo": "forecast.joblib",
+      "version": "1.0.0",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.08,
+        "max_depth": 6,
+        "random_state": 42
+      },
+      "metricas": {
+        "mae": 173.7593937667186,
+        "rmse": 207.666569699757,
+        "mape_pct": 5.662620882058222
+      },
+      "baseline": {
+        "mae": 325.6666666666666,
+        "rmse": 426.9181667350727,
+        "mape_pct": 10.44625417523938
+      },
+      "extra": {
+        "train_dias": 144,
+        "test_dias": 30,
+        "corte_test": "2026-06-01",
+        "rango_serie": [
+          "2026-01-01",
+          "2026-06-30"
+        ]
+      }
+    },
+    "clasificacion": {
+      "archivo": "clasificacion.joblib",
+      "version": "1.0.0",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.1,
+        "max_depth": 8,
+        "random_state": 42,
+        "umbral_clase_rara": 2000
+      },
+      "metricas": {
+        "accuracy": 0.5888766592347999,
+        "f1_macro": 0.26285667467372
+      },
+      "baseline": {
+        "accuracy_clase_mayoritaria": 0.5627898663204733
+      },
+      "extra": {
+        "n_ejemplos": 531495,
+        "n_clases": 5,
+        "clases": [
+          "Atención De Incidentes Por Contingencias-Eventos Especiales",
+          "Médicos",
+          "Protección Civil",
+          "Seguridad",
+          "Servicios Y Asistencia Pública"
+        ]
+      }
+    },
+    "improcedente": {
+      "archivo": "improcedente.joblib",
+      "version": "1.0.0",
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "random_state": 42,
+        "balanceo": "sample_weight_balanced"
+      },
+      "metricas": {
+        "roc_auc": 0.7717328153767287,
+        "f1": 0.7071014107289219,
+        "precision": 0.548717819113088,
+        "recall": 0.9940177331481679
+      },
+      "baseline": {
+        "tasa_global_improcedente": 0.381355281168813,
+        "roc_auc_azar": 0.5
+      },
+      "extra": {
+        "n_ejemplos": 859128,
+        "n_procedentes": 531495,
+        "n_improcedentes": 327633
+      }
+    }
+  }
+}

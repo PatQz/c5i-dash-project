@@ -1,0 +1,11 @@
+# MLflow tracking server + model registry (UI en http://localhost:5000).
+# El contexto de build es la raíz del proyecto (ver docker-compose.yml).
+FROM python:3.10-slim
+RUN pip install --no-cache-dir "mlflow>=2.20,<4" "psycopg[binary]>=3.1.18"
+EXPOSE 5000
+# --allowed-hosts "*": MLflow 3.x valida el Host header (anti DNS-rebinding);
+# dentro de la red de compose el Host es "mlflow:5000", que sin esto rechaza.
+CMD mlflow server --host 0.0.0.0 --port 5000 \
+    --allowed-hosts "*" \
+    --backend-store-uri "$BACKEND_STORE_URI" \
+    --default-artifact-root /mlruns/artifacts

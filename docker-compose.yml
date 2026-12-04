@@ -21,8 +21,11 @@ services:
       - DB_USER=${POSTGRES_USER}
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - DB_NAME=${POSTGRES_DB}
+      - PYTHONPATH=/app
     volumes:
-      - ./datos:/app/datos
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./ml:/app/ml
     depends_on:
       - db
 
@@ -37,6 +40,42 @@ services:
     depends_on:
       - db
       - api-ubuntu
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile.mlflow
+    container_name: container_mlflow
+    ports:
+      # En macOS el 5000 lo ocupa AirPlay Receiver; se expone en el 5001
+      - "5001:5000"
+    environment:
+      # MLflow guarda experimentos/registry en tablas propias dentro de c5i_db
+      - BACKEND_STORE_URI=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    volumes:
+      - ./mlruns:/mlruns
+    depends_on:
+      - db
+
+  trainer:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile
+    container_name: c5i_trainer
+    profiles:
+      - ml
+    environment:
+      - DB_HOST=db
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - DB_NAME=${POSTGRES_DB}
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - ./models:/app/models
+      - ./reports:/app/reports
+    depends_on:
+      - db
+      - mlflow
 
 volumes:
   pgdata:
