@@ -36,7 +36,7 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 
 Los datos vienen en Excel crudo: el ETL los descarga del portal, los limpia y los carga a PostgreSQL. En la ingesta aparecieron dos obstáculos:
 
-- **El portal bloquea el User-Agent por defecto de `requests`.** La descarga fallaba con errores 403/500 hasta enviar cabeceras de navegador — detalle documentado en el ETL para que `make etl` funcione sin intervención manual en cualquier entorno.
+- **El portal bloquea el User-Agent por defecto de `requests`.** La descarga fallaba con errores 403/500 hasta enviar cabeceras de navegador, detalle documentado en el ETL para que `make etl` funcione sin intervención manual en cualquier entorno.
 - **El archivo de improcedentes de Q1 era una copia del de procedentes** (error de la fuente, no del formato). Sin datos confiables de ese trimestre, **las improcedentes solo cubren Q2 (abr–jun)**, algo que terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
 
 ## La arquitectura
@@ -45,11 +45,11 @@ Todo corre en Docker Compose, cinco servicios:
 
 ![Diagrama de arquitectura: ETL carga a PostgreSQL, el trainer genera modelos, la API los sirve y el dashboard los consume](img/arquitectura.png)
 
-- `db` — PostgreSQL 15
-- `api-ubuntu` — FastAPI: consultas analíticas + endpoints de predicción
-- `dashboard` — Dash/Plotly: exploración + panel de ML
-- `mlflow` — tracking de experimentos + model registry
-- `trainer` — entrena los modelos bajo demanda (`make train`)
+- `db`: PostgreSQL 15
+- `api-ubuntu`: FastAPI, consultas analíticas + endpoints de predicción
+- `dashboard`: Dash/Plotly, exploración + panel de ML
+- `mlflow`: tracking de experimentos + model registry
+- `trainer`: entrena los modelos bajo demanda (`make train`)
 
 El repo sigue la estructura de Cookiecutter Data Science v2 (adaptada a microservicios): `data/{raw,external,processed}`, `models/`, `reports/`, `ml/modeling/`.
 
@@ -63,7 +63,7 @@ Todas las transformaciones viven en `ml/features.py`: la misma función que usa 
 
 - **Forecast** (regresión sobre la serie diaria): `dia_semana`, `mes`, `dia_del_ano` para estacionalidad, `lag_1`/`lag_7` (el mejor predictor es ayer y el mismo día de la semana pasada) y `media_movil_7d` (nivel reciente).
 - **Clasificación de incidente:** `municipio`, `hora`, `dia_semana`, `sexo_reportante`. La mezcla de incidentes cambia mucho entre Hermosillo y municipios rurales, y de madrugada domina seguridad frente a servicios de día.
-- **Estimador de mal uso:** solo `hora`, `dia_semana`, `mes` — no por decisión sino porque son las únicas features presentes en *ambas* tablas y disponibles *al contestar la llamada*.
+- **Estimador de mal uso:** solo `hora`, `dia_semana`, `mes`: no por decisión sino porque son las únicas features presentes en *ambas* tablas y disponibles *al contestar la llamada*.
 
 Lección de MLOps en la práctica: el modelo queda limitado por los datos que tendrás al predecir, no por los que quisieras tener.
 
@@ -80,15 +80,15 @@ Detalle de diseño: el tracking es *best-effort*: si MLflow no responde, el entr
 
 Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un baseline trivial no aporta valor.
 
-- **Forecast** — split **temporal** (train ene–may / test jun). MAE **173.8** vs 325.7 del baseline de media móvil 7d, MAPE **5.7%** vs 10.4%.
-- **Clasificación** — split aleatorio estratificado 80/20. Accuracy **0.587** vs 0.563 de la clase mayoritaria (~56%). F1-macro **0.262**.
-- **Improcedente** — split aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas). ROC-AUC **0.553** vs 0.5 del azar, recall **0.86** y calibración casi exacta.
+- **Forecast:** split **temporal** (train ene–may / test jun). MAE **173.8** vs 325.7 del baseline de media móvil 7d, MAPE **5.7%** vs 10.4%.
+- **Clasificación:** split aleatorio estratificado 80/20. Accuracy **0.587** vs 0.563 de la clase mayoritaria (~56%). F1-macro **0.262**.
+- **Improcedente:** split aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas). ROC-AUC **0.553** vs 0.5 del azar, recall **0.86** y calibración casi exacta.
 
 Tres decisiones metodológicas definieron la evaluación:
 
-- **Split temporal en el forecast (no aleatorio)** — barajar filtraría información futura (*leakage*). Train: ene–may, test: junio.
-- **F1-macro en clasificación** — "Seguridad" concentra el 56% de las llamadas y el accuracy solo premiaría a la clase mayoritaria.
-- **Entrenamiento en el periodo común (Q2)** — con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" y su AUC 0.77 era artificial. Con Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas: media predicha 0.538 vs. observada 0.538.
+- **Split temporal en el forecast (no aleatorio):** barajar filtraría información futura (*leakage*). Train: ene–may, test: junio.
+- **F1-macro en clasificación:** "Seguridad" concentra el 56% de las llamadas y el accuracy solo premiaría a la clase mayoritaria.
+- **Entrenamiento en el periodo común (Q2):** con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" y su AUC 0.77 era artificial. Con Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas: media predicha 0.538 vs. observada 0.538.
 
 ## Despliegue: los modelos servidos
 
@@ -133,7 +133,7 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 ## Hallazgos principales
 
 - **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96), con probabilidades calibradas al punto (media predicha = observada).
-- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable, la magnitud del mal uso es aún mayor — y sustenta campañas de concientización en las franjas de mayor incidencia.
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable, la magnitud del mal uso es aún mayor y sustenta campañas de concientización en las franjas de mayor incidencia.
 - **Las limitaciones también son resultados.** El estimador solo tiene 3 features por el esquema disjunto, y su AUC honesto de 0.55 muestra que no discrimina llamadas individuales: su valor es estimar la tasa por franja. Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
 
 ## Limitaciones, declaradas
