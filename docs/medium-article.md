@@ -88,9 +88,9 @@ Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un
 
 Tres decisiones metodológicas definieron la evaluación:
 
-- **El forecast NO usa split aleatorio.** En series de tiempo, barajar los datos deja que el modelo "vea el futuro" para predecir el pasado (*leakage*). El test siempre es junio, el mes más reciente.
-- **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso el accuracy de 0.587 vs baseline 0.563 se ve modesto pero el F1-macro de 0.262 cuenta la historia real: las clases minoritarias siguen siendo difíciles.
-- **El estimador de mal uso solo entrena con el periodo donde ambas clases existen.** Las improcedentes solo cubren Q2 (abr–jun); las procedentes, todo el semestre. Entrenado con los 6 meses, el modelo reportaba AUC 0.77, pero esa cifra era un artefacto de la evaluación: aprendía el atajo "mes ≤ 3 → procedente seguro" con meses donde las improcedentes ni siquiera existen. Al filtrar las procedentes a Q2 el AUC honesto baja a 0.55 (con hora y día no es posible separar una broma de una emergencia a nivel llamada), pero las probabilidades quedan calibradas con precisión: media predicha 0.538 contra 0.538 observada en junio.
+- **Split temporal en el forecast (no aleatorio).** En series de tiempo, barajar los datos filtra información futura al entrenamiento (*leakage*). Train: ene–may; test: junio.
+- **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas, así que el accuracy solo premia a la clase mayoritaria. F1-macro pondera todas las clases por igual: el 0.262 confirma que las minoritarias siguen siendo difíciles.
+- **Entrenamiento en el periodo común (Q2) para el estimador de mal uso.** Las improcedentes solo cubren abr–jun; con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" e inflaba su AUC a 0.77. Con procedentes de Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas con precisión: media predicha 0.538 vs. observada 0.538.
 
 ## Despliegue: los modelos servidos
 
