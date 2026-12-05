@@ -86,9 +86,9 @@ Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un
 
 Tres decisiones metodológicas definieron la evaluación:
 
-- **Split temporal en el forecast (no aleatorio).** En series de tiempo, barajar los datos filtra información futura al entrenamiento (*leakage*). Train: ene–may, test: junio.
-- **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas, así que el accuracy solo premia a la clase mayoritaria. F1-macro pondera todas las clases por igual: el 0.262 confirma que las minoritarias siguen siendo difíciles.
-- **Entrenamiento en el periodo común (Q2) para el estimador de mal uso.** Las improcedentes solo cubren abr–jun. Con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" e inflaba su AUC a 0.77. Con procedentes de Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas con precisión: media predicha 0.538 vs. observada 0.538.
+- **Split temporal en el forecast (no aleatorio)** — barajar filtraría información futura (*leakage*). Train: ene–may, test: junio.
+- **F1-macro en clasificación** — "Seguridad" concentra el 56% de las llamadas y el accuracy solo premiaría a la clase mayoritaria.
+- **Entrenamiento en el periodo común (Q2)** — con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" y su AUC 0.77 era artificial. Con Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas: media predicha 0.538 vs. observada 0.538.
 
 ## Despliegue: los modelos servidos
 
