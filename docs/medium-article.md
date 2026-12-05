@@ -103,11 +103,9 @@ POST /api/predict/clasificacion          → {municipio, hora, dia_semana, sexo}
 
 El forecast desplegado es **recursivo**: la predicción del día N se convierte en el lag del día N+1.
 
-El componente más interactivo del despliegue es el panel de ML del dashboard: se mueve un slider de hora, se elige día y mes, y el modelo responde en vivo.
+El componente más interactivo del despliegue es el panel de ML del dashboard: se mueve un slider de hora, se elige día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio estima **52.7% de probabilidad de improcedencia** contra 54.3% observado en esa franja, coherente con el mayor mal uso en noches de fin de semana.
 
-Para un sábado a las 20:00 de junio, el modelo estima **52.7% de probabilidad de improcedencia** contra una tasa real observada de 54.3% en esa misma franja, coherente con el patrón de mayor mal uso en noches de fin de semana.
-
-El mismo panel incluye un heatmap día × hora que compara lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es una validación visual de que el modelo aprendió el patrón y no ruido.
+El mismo panel incluye un heatmap día × hora que compara predicción contra tasa observada: que ambos mapas se vean casi iguales valida visualmente que el modelo aprendió el patrón y no ruido.
 
 ![Swagger UI de la API con los endpoints de predicción](img/swagger.png)
 *La API expone los modelos como endpoints REST documentados en /docs.*
