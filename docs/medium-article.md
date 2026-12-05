@@ -54,9 +54,9 @@ Estructuré el repo siguiendo Cookiecutter Data Science v2 (adaptado a microserv
 
 ## 4. El ciclo MLOps, etapa por etapa
 
-Estas son las etapas del ciclo de vida aplicadas al proyecto, con las decisiones y evidencias de cada una:
+El recorrido completo que sigue cada llamada: los datos crudos se transforman en features, los features en modelos versionados, los modelos en endpoints, y los endpoints se vigilan. Así quedó cada etapa:
 
-## 4.1 Features: una sola fuente de verdad
+## Una sola fuente de verdad para los features
 
 Todas las transformaciones viven en `ml/features.py`. Es la misma función que usa el trainer y la que usa la API al servir. Esto evita el *training-serving skew*, el problema clásico donde el modelo recibe features distintos en producción de los que vio en entrenamiento.
 
@@ -69,7 +69,7 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 **Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`. ¿Pocas? Sí, y es una restricción impuesta por los datos, no una decisión: las dos tablas tienen esquemas distintos; las improcedentes no traen municipio ni clasificación. Solo se puede usar lo que existe en *ambas* tablas y lo que se sabría *en el momento de contestar la llamada*. Es una lección de MLOps en la práctica: el modelo queda limitado por los datos disponibles al predecir, no por los que se desearía tener.
 
-## 4.2 Entrenamiento con MLflow
+## Entrenamiento con tracking en MLflow
 
 `make train` levanta un contenedor `trainer` que entrena los tres modelos y registra cada corrida en MLflow: hiperparámetros, métricas, baseline y el modelo serializado. Los tres quedaron versionados en el Model Registry (`c5i-forecast`, `c5i-clasificacion`, `c5i-improcedente`).
 
@@ -78,7 +78,7 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 Detalle de diseño: el tracking es *best-effort*; si MLflow no responde, el entrenamiento sigue y exporta los artefactos igual. El pipeline no debería depender de su propia infraestructura de observabilidad.
 
-## 4.3 Evaluación: una métrica sin baseline no dice nada
+## Evaluar contra un baseline (o no vale)
 
 Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un baseline trivial no aporta valor.
 
@@ -92,7 +92,7 @@ Tres decisiones metodológicas definieron la evaluación:
 - **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso el accuracy de 0.587 vs baseline 0.563 se ve modesto pero el F1-macro de 0.262 cuenta la historia real: las clases minoritarias siguen siendo difíciles.
 - **El estimador de mal uso solo entrena con el periodo donde ambas clases existen.** Las improcedentes solo cubren Q2 (abr–jun); las procedentes, todo el semestre. Entrenado con los 6 meses, el modelo reportaba AUC 0.77, pero esa cifra era un artefacto de la evaluación: aprendía el atajo "mes ≤ 3 → procedente seguro" con meses donde las improcedentes ni siquiera existen. Al filtrar las procedentes a Q2 el AUC honesto baja a 0.55 (con hora y día no es posible separar una broma de una emergencia a nivel llamada), pero las probabilidades quedan calibradas con precisión: media predicha 0.538 contra 0.538 observada en junio.
 
-## 4.4 Despliegue: los modelos servidos
+## Despliegue: los modelos servidos
 
 Los artefactos se exportan a `models/*.joblib` + `metrics.json`. La API los carga y sirve cuatro endpoints:
 
@@ -119,7 +119,7 @@ El componente más interactivo del despliegue es el panel de ML del dashboard: s
 ![Heatmaps día por hora: lo que predice el modelo contra la tasa real](img/dash-heatmaps.png)
 *Predicha (izquierda) vs. observada en los datos (derecha): que coincidan es la validación visual del modelo.*
 
-## 4.5 Monitoreo con Evidently
+## Monitoreo de drift con Evidently
 
 `make monitor` corre Evidently comparando la distribución de las features del periodo de entrenamiento (ene–may) contra el más reciente (junio) y genera `reports/drift_report.html`. Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo detecta.
 
