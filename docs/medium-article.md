@@ -11,7 +11,7 @@
 ![Smartphone marcando el número 911](img/portada-911.jpg)
 *Foto: Image Hunter / Pexels*
 
-## 1. El proyecto
+## El proyecto
 
 El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) es el centro que centraliza la atención de emergencias en todo el estado de Sonora: cada llamada al 911 de los 72 municipios entra por sus operadores, que la clasifican y despachan a la corporación correspondiente. Como parte de la política de transparencia del estado, esas llamadas se publican en el portal de datos abiertos.
 
@@ -28,7 +28,7 @@ El proyecto se construyó sobre un dashboard que exploraba estos datos, pero un 
 ![El dashboard original: KPIs, evolución temporal, heatmap día por hora, perfil del reportante y mapa de municipios](img/dash-general.png)
 *El punto de partida: el dashboard exploratorio que ya graficaba las 800,000+ llamadas.*
 
-## 2. Los datos (y el primer obstáculo técnico)
+## Los datos (y el primer obstáculo técnico)
 
 - **Portal de Datos Abiertos de Sonora:** llamadas procedentes 911, Q1+Q2 2026 (~531,495 registros)
 - **Portal de Datos Abiertos de Sonora:** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
@@ -38,7 +38,7 @@ Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y lo
 
 La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual, cualquiera que sea la máquina donde se ejecute.
 
-## 3. La arquitectura
+## La arquitectura
 
 Todo corre en Docker Compose, cinco servicios:
 
@@ -52,7 +52,7 @@ Todo corre en Docker Compose, cinco servicios:
 
 El repo sigue la estructura de Cookiecutter Data Science v2 (adaptada a microservicios): `data/{raw,external,processed}`, `models/`, `reports/`, `ml/modeling/`.
 
-## 4. El ciclo MLOps, etapa por etapa
+## El ciclo MLOps, etapa por etapa
 
 El recorrido completo que sigue cada llamada: los datos crudos se transforman en features, los features en modelos versionados, los modelos en endpoints, y los endpoints se vigilan. Así quedó cada etapa:
 
@@ -126,13 +126,13 @@ El componente más interactivo del despliegue es el panel de ML del dashboard: s
 ![Reporte de data drift de Evidently](img/drift.png)
 *El reporte de drift: compara la distribución de cada feature entre el periodo de entrenamiento y el mes más reciente.*
 
-## 5. Hallazgos principales
+## Hallazgos principales
 
 - **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96) y con probabilidades calibradas con precisión (media predicha = media observada).
 - **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** La cifra agregada del dataset sugiere 38%, pero ese porcentaje mezcla 6 meses de procedentes con solo 3 de improcedentes; calculada sobre el periodo comparable, la magnitud del mal uso es aún mayor. Es un hallazgo que merece análisis propio y sustenta campañas de concientización en las franjas de mayor incidencia.
 - **Las limitaciones también son resultados.** El estimador de mal uso solo tiene 3 features porque las tablas no comparten esquema, y su AUC honesto de 0.55 indica que no discrimina llamadas individuales; su valor está en estimar la tasa por franja, que es como realmente lo usa el dashboard. El descubrimiento de que el AUC 0.77 original estaba inflado por la cobertura dispareja de las tablas es probablemente la lección MLOps más valiosa de todo el proyecto.
 
-## 6. Limitaciones, declaradas
+## Limitaciones, declaradas
 
 - **El detector discrimina poco a nivel llamada.** Su AUC honesto dentro del periodo común es ~0.55: con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado), no como filtro por llamada; para lo segundo harían falta features compartidas más ricas (municipio, motivo).
 - El periodo cubierto es de **6 meses**: no hay estacionalidad anual, ni feriados, ni clima.
@@ -141,7 +141,7 @@ El componente más interactivo del despliegue es el panel de ML del dashboard: s
 - La fuente puede tener **sesgos de captura**: el Q1 de improcedentes fue excluido por inconsistencias de estructura.
 - El forecast es estatal agregado; un modelo por municipio necesitaría más historia por serie.
 
-## 7. Cómo reproducirlo
+## Cómo reproducirlo
 
 ```bash
 git clone https://github.com/PatQz/c5i-dash-project.git
@@ -159,7 +159,7 @@ make monitor               # reporte de drift
 
 Como capa adicional de reproducibilidad, cada push ejecuta tests unitarios (`pytest tests/`) y el build completo de Docker en GitHub Actions: el repositorio se valida automáticamente en cada cambio.
 
-## 8. Cierre
+## Cierre
 
 La diferencia entre "un notebook que entrena un modelo" y "una solución MLOps" no es el algoritmo, es todo lo demás: features en una sola fuente, evaluación contra baselines, split temporal correcto, tracking, artefactos versionados, serving desacoplado y monitoreo. Todas esas piezas quedaron en este repo, y se levantan con dos comandos.
 
