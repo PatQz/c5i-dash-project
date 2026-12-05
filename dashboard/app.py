@@ -478,7 +478,8 @@ def cargar_kpis(_n):
         kpi_card("Promedio diario", f"{kpis.get('promedio_diario', 0):,}",
                  "llamadas procedentes / día", '#34d399'),
         kpi_card("Improcedentes", f"{kpis.get('pct_improcedentes', 0)}%",
-                 f"{kpis.get('total_improcedentes', 0):,} llamadas de mal uso", '#fb7185'),
+                 f"{kpis.get('total_improcedentes', 0):,} llamadas de mal uso "
+                 "(tasa del periodo con datos de ambas tablas)", '#fb7185'),
     ]
     top = kpis.get('municipio_top')
     if top:

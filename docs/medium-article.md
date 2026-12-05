@@ -22,7 +22,7 @@ Ya tenía un dashboard que graficaba estos datos, pero un dashboard solo te dice
 
 1. **¿Cuántas llamadas van a llegar mañana?** → para planear turnos de operadores
 2. **¿De qué tipo será esta llamada?** → para enrutarla al operador correcto
-3. **¿Esta llamada que acaba de entrar es probablemente una broma o mal uso?** → porque resulta que el 38% de las llamadas al 911 son improcedentes. Treinta y ocho por ciento.
+3. **¿Esta llamada que acaba de entrar es probablemente una broma o mal uso?** → porque resulta que en el trimestre con datos de ambos tipos, **más de la mitad de las llamadas al 911 fueron improcedentes**. Más de la mitad.
 
 **Aviso honesto antes de seguir:** esto es una experimentación aplicada sobre datos abiertos, un prototipo académico, no un sistema real del C5i. Todo el código está en el repo y se puede reproducir.
 
@@ -86,12 +86,13 @@ Cada modelo se evalúa contra una referencia ingenua. Si tu modelo no le gana al
 |---|---|---|---|---|
 | Forecast | **Temporal** (train ene–may / test jun) | MAE, RMSE, MAPE | Media móvil 7d | MAE **173.8** vs 325.7; MAPE **5.7%** vs 10.4% |
 | Clasificación | Aleatorio estratificado 80/20 | Accuracy, **F1-macro** | Clase mayoritaria (~56%) | Accuracy **0.589** vs 0.563; F1-macro **0.263** |
-| Improcedente | Aleatorio estratificado 80/20 | ROC-AUC, F1, recall | Azar (AUC=0.5) | ROC-AUC **0.772**, recall **0.99** |
+| Improcedente | Aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas) | ROC-AUC, F1, recall | Azar (AUC=0.5) | ROC-AUC **0.553**, recall **0.86**, calibración casi exacta |
 
-Dos decisiones metodológicas que defendí en clase:
+Tres decisiones metodológicas que defendí en clase:
 
 - **El forecast NO usa split aleatorio.** En series de tiempo, barajar los datos deja que el modelo "vea el futuro" para predecir el pasado (*leakage*). El test siempre es junio, el mes más reciente.
 - **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso mi accuracy de 0.589 vs baseline 0.563 se ve modesto pero el F1-macro de 0.263 cuenta la historia real: las clases chicas siguen siendo difíciles.
+- **El detector de improcedentes solo entrena con el periodo donde ambas clases existen.** Las improcedentes solo cubren Q2 (abr–jun); las procedentes, todo el semestre. Entrenado con los 6 meses, el modelo reportaba AUC 0.77, pero el número era mentira: aprendía el atajo "mes ≤ 3 → procedente seguro" con meses donde las improcedentes ni siquiera existen. Filtrando las procedentes a Q2 el AUC honesto baja a 0.55 (con hora y día no hay cómo separar una broma de una emergencia a nivel llamada) pero las probabilidades quedan calibradas casi exactas: media predicha 0.538 contra 0.538 observada en junio.
 
 ### 4.4 Despliegue: los modelos en producción
 
@@ -106,7 +107,7 @@ POST /api/predict/clasificacion          → {municipio, hora, dia_semana, sexo}
 
 El forecast en producción es **recursivo**: la predicción del día N se convierte en el lag del día N+1.
 
-La parte que más disfruté construir fue el panel interactivo del dashboard: mueves un slider de hora, eliges día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio, el modelo estima **65.4% de probabilidad de improcedencia** (tiene sentido: los sábados por la noche es cuando más bromas llegan al 911). El mismo panel tiene un heatmap día × hora comparando lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es validación visual de que el modelo aprendió el patrón, no ruido.
+La parte que más disfruté construir fue el panel interactivo del dashboard: mueves un slider de hora, eliges día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio, el modelo estima **52.7% de probabilidad de improcedencia** contra una tasa real observada de 54.3% en esa misma franja (tiene sentido: los sábados por la noche es cuando más bromas llegan al 911). El mismo panel tiene un heatmap día × hora comparando lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es validación visual de que el modelo aprendió el patrón, no ruido.
 
 ![Swagger UI de la API con los endpoints de predicción](img/swagger.png)
 *La API expone los modelos como endpoints REST documentados en /docs.*
@@ -115,7 +116,7 @@ La parte que más disfruté construir fue el panel interactivo del dashboard: mu
 *El forecast en producción: histórico real (gris) contra el pronóstico recursivo (amarillo).*
 
 ![Widget interactivo: velocímetro de probabilidad y clasificador top-3](img/dash-widgets.png)
-*El widget en vivo: sábado 20h, junio → 65.4% de probabilidad de mal uso, y abajo la tasa real observada (54.3%).*
+*El widget en vivo: sábado 20h, junio → 52.7% de probabilidad de mal uso, y abajo la tasa real observada (54.3%).*
 
 ![Heatmaps día por hora: lo que predice el modelo contra la tasa real](img/dash-heatmaps.png)
 *Predicha (izquierda) vs. observada en los datos (derecha): que coincidan es la validación visual del modelo.*
@@ -129,13 +130,13 @@ La parte que más disfruté construir fue el panel interactivo del dashboard: mu
 
 ## 5. Qué aprendí (además de ML)
 
-- **Los tres modelos le ganan a su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El detector de improcedentes tiene recall 0.99: casi nunca deja pasar una llamada de mal uso, a costa de más falsos positivos; trade-off aceptable si lo usaras para filtrado.
-- **El 38% de las llamadas son improcedentes.** Hay un problema real de mal uso del 911 en Sonora que merece análisis propio (y campañas de concientización en las franjas donde pega más).
-- **Las limitaciones también son resultados.** El modelo de improcedentes solo tiene 3 features porque las tablas no comparten esquema. Su AUC de 0.77 no es "mal modelo", es lo que los datos permiten, y decirlo así en la defensa es más honesto que inflar números.
+- **Los tres modelos le ganan a su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96) y con las probabilidades calibradas al punto (media predicha = media observada).
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El número "oficial" del dataset sugiere 38%, pero ese porcentaje mezcla 6 meses de procedentes con solo 3 de improcedentes; contando bien, el mal uso es aún más grave de lo que parece. Merece análisis propio (y campañas de concientización en las franjas donde pega más).
+- **Las limitaciones también son resultados.** El modelo de improcedentes solo tiene 3 features porque las tablas no comparten esquema, y su AUC honesto de 0.55 dice que no sirve para juzgar llamadas individuales; su valor es estimar la tasa por franja, que es como realmente lo usa el dashboard. Y el descubrimiento de que el AUC 0.77 original estaba inflado por la cobertura dispareja de las tablas es probablemente la lección MLOps más valiosa de todo el proyecto.
 
 ## 6. Limitaciones, declaradas
 
-- **El detector sobre-estima la probabilidad ~11 puntos.** Comparando celda a celda contra la tasa real de junio, el modelo reproduce el patrón temporal casi perfecto (correlación 0.97) pero sus probabilidades medias son 0.65 contra 0.54 observado: aplana las franjas frías hacia arriba. Es el típico problema de calibración de gradient boosting; la corrección sería Platt scaling o regresión isotónica.
+- **El detector discrimina poco a nivel llamada.** Su AUC honesto dentro del periodo común es ~0.55: con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado), no como filtro por llamada; para lo segundo harían falta features compartidas más ricas (municipio, motivo).
 - Solo tengo **6 meses de datos**: no hay estacionalidad anual, ni feriados, ni clima.
 - **Esquemas disjuntos** entre procedentes e improcedentes (ya contado arriba).
 - El monitoreo es **entre periodos**, no streaming; el ETL recrea las tablas completas.

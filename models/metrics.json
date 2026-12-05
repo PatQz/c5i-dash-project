@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "trained_at": "2026-12-03T20:02:36.556399+00:00",
+  "trained_at": "2026-12-05T02:22:31.302277+00:00",
   "modelos": {
     "forecast": {
       "archivo": "forecast.joblib",
@@ -42,8 +42,8 @@
         "umbral_clase_rara": 2000
       },
       "metricas": {
-        "accuracy": 0.5888766592347999,
-        "f1_macro": 0.26285667467372
+        "accuracy": 0.5866941363512357,
+        "f1_macro": 0.2618184400100326
       },
       "baseline": {
         "accuracy_clase_mayoritaria": 0.5627898663204733
@@ -68,21 +68,22 @@
         "learning_rate": 0.1,
         "max_depth": 6,
         "random_state": 42,
-        "balanceo": "sample_weight_balanced"
+        "periodo": "2026-04-01 a 2026-06-30 (cobertura improcedentes)",
+        "balanceo": "ninguno: el prior de Q2 (~55% mal uso) ya es la tasa real"
       },
       "metricas": {
-        "roc_auc": 0.7717328153767287,
-        "f1": 0.7071014107289219,
-        "precision": 0.548717819113088,
-        "recall": 0.9940177331481679
+        "roc_auc": 0.5531420943836873,
+        "f1": 0.6836618983803189,
+        "precision": 0.5672153911171037,
+        "recall": 0.860271338532208
       },
       "baseline": {
-        "tasa_global_improcedente": 0.381355281168813,
+        "tasa_global_improcedente": 0.546920958183791,
         "roc_auc_azar": 0.5
       },
       "extra": {
-        "n_ejemplos": 859128,
-        "n_procedentes": 531495,
+        "n_ejemplos": 599050,
+        "n_procedentes": 271417,
         "n_improcedentes": 327633
       }
     }

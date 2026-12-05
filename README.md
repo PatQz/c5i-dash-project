@@ -8,13 +8,13 @@ Los datos son abiertos (portal de datos del estado) e incluyen procedentes e imp
 
 ## 1. De qué va esto
 
-El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) centraliza todas las emergencias de Sonora. El proyecto procesa y analiza ese volumen para ver patrones: cuándo llegan más llamadas, de qué tipo, de dónde, y cuántas son mal uso (spoiler: el **38%**).
+El C5i (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) centraliza todas las emergencias de Sonora. El proyecto procesa y analiza ese volumen para ver patrones: cuándo llegan más llamadas, de qué tipo, de dónde, y cuántas son mal uso (spoiler: en el trimestre con datos completos fue **más de la mitad**).
 
 **¿Y para qué los modelos?** Porque un dashboard te dice qué pasó, pero tres preguntas más útiles necesitan ML:
 
 - *¿Cuántas llamadas van a llegar mañana?* → para planear turnos de operadores
 - *¿De qué tipo será la llamada entrante?* → para enrutarla al operador correcto
-- *¿Esta llamada que acaba de entrar es probablemente una broma?* → el 38% del volumen lo amerita
+- *¿Esta llamada que acaba de entrar es probablemente una broma?* → el ~55% de mal uso en Q2 lo amerita
 
 El detalle de cada modelo está en [docs/mlops.md](docs/mlops.md).
 

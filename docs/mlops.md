@@ -31,7 +31,7 @@ ml/                       # Paquete de modelado
 |---|---|---|---|---|
 | **Forecast** | ¿Cuántas llamadas llegarán cada día? → turnos de operadores | `dia_semana`, `mes`, `dia_del_ano`, `lag_1`, `lag_7`, `media_movil_7d` | `total_llamadas` | `HistGradientBoostingRegressor` |
 | **Clasificación** | ¿Qué tipo de incidente es? → enrutamiento | `municipio`, `hora`, `dia_semana`, `sexo_reportante` | `clasificacion` | `HistGradientBoostingClassifier` + `OrdinalEncoder` en Pipeline |
-| **Improcedente** | ¿Probabilidad de mal uso del 911? → concientización | `hora`, `dia_semana`, `mes` (únicas columnas comunes a ambas tablas) | `es_improcedente` | `HistGradientBoostingClassifier` + sample_weight balanceado |
+| **Improcedente** | ¿Qué tasa de mal uso tiene cada franja horaria? → concientización | `hora`, `dia_semana`, `mes` (únicas columnas comunes a ambas tablas) | `es_improcedente` | `HistGradientBoostingClassifier`, entrenado solo con el periodo común a ambas tablas (Q2) |
 
 **Por qué Gradient Boosting (sklearn):** captura relaciones no lineales e interacciones (p.ej. "sábado de noche" ≠ "martes de mañana"), no requiere escalado de features y rinde bien en datasets tabulares chicos/medianos.
 
@@ -60,6 +60,19 @@ ml/                       # Paquete de modelado
   - forecast vs. media móvil 7d
   - clasificación vs. clase mayoritaria (accuracy ingenuo ~56%)
   - improcedente vs. azar (ROC-AUC = 0.5)
+
+## Nota: el desbalance de clases era un artefacto de cobertura
+
+El KPI del dashboard dice "38.1% improcedentes", pero esa cifra compara 6 meses de procedentes contra solo 3 meses de improcedentes: la tabla de improcedentes **solo cubre Q2 (abr–jun)**. En el periodo donde ambas tablas existen, la tasa real de mal uso es **~54.7%** (327,633 improcedentes vs. 271,417 procedentes en Q2); durante ese trimestre la mayoría de las llamadas al 911 fue mal uso.
+
+Esto tenía dos consecuencias en el modelo 3:
+
+1. **El AUC quedaba inflado.** Entrenado con los 6 meses, el modelo aprendía el atajo "mes ≤ 3 → procedente seguro": un tercio del test era clasificable gratis con meses donde las improcedentes ni siquiera existen. El AUC reportado era 0.77; dentro de Q2, donde el modelo realmente opera, es **~0.55**.
+2. **Las probabilidades salían descalibradas.** Con `sample_weight balanceado` sobre el prior distorsionado (~38%), el modelo sobreestimaba la tasa de mal uso ~11 puntos (media predicha 0.65 vs. 0.54 observada en junio).
+
+**La corrección:** `train_improcedente.py` filtra las procedentes al rango de fechas cubierto por las improcedentes y no usa pesos. Resultado: media predicha 0.538 vs. 0.538 observada (sesgo ≈ 0), correlación celda-a-celda 0.96. El modelo queda calibrado por construcción porque su prior de entrenamiento ES la tasa real del periodo.
+
+Consecuencia honesta aceptada: el AUC ~0.55 significa que el modelo **no discrimina llamadas individuales** (con hora y día no hay cómo separar una broma de una emergencia). Su valor es como **estimador de la tasa de mal uso por franja horaria** — que es exactamente como lo usa el dashboard (heatmap y velocímetro muestran riesgo de la franja, no veredicto por llamada).
 
 ## Comandos
 
@@ -97,6 +110,6 @@ El par predicho-vs-observado del panel ML es la validación visual del serving: 
 ## Limitaciones (declaradas)
 
 - Solo ~6 meses de datos → no hay estacionalidad anual ni features externas (feriados, clima).
-- El modelo de improcedentes usa solo 3 features por el esquema disjunto de las tablas → rendimiento modesto esperado; se reporta como hallazgo.
+- El modelo de improcedentes usa solo 3 features por el esquema disjunto de las tablas → discrimina poco a nivel llamada (AUC ~0.55); su uso real es estimar tasas por franja (ver nota de cobertura arriba).
 - El ETL recrea las tablas en cada corrida → el monitoreo compara periodos históricos, no streaming en tiempo real.
 - El portal de Sonora puede tener sesgos de captura (el Q1 de improcedentes fue excluido por inconsistencias de estructura).

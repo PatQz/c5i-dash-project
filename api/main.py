@@ -482,12 +482,29 @@ def get_kpis():
                 GROUP BY hora ORDER BY cantidad DESC LIMIT 1
             """)).fetchone()
 
+            # La tasa de mal uso solo es comparable dentro del periodo que
+            # cubren AMBAS tablas: las improcedentes no traen todo el año.
+            rango = conn.execute(text(
+                "SELECT MIN(CAST(fecha AS DATE)), MAX(CAST(fecha AS DATE)) "
+                "FROM llamadas_c5i_improcedentes"
+            )).fetchone()
+            if rango and rango[0]:
+                proc_periodo = conn.execute(text("""
+                    SELECT COUNT(*) FROM llamadas_c5i_procedentes
+                    WHERE CAST(fecha AS DATE) BETWEEN :f_ini AND :f_fin
+                """), {"f_ini": rango[0], "f_fin": rango[1]}).scalar() or 0
+                base = proc_periodo + (total_improc or 0)
+                pct = round(100 * (total_improc or 0) / base, 1) if base else 0
+            else:
+                total = (total_proc or 0) + (total_improc or 0)
+                pct = round(100 * (total_improc or 0) / total, 1) if total else 0
+
         total = (total_proc or 0) + (total_improc or 0)
         return {
             "total_llamadas": total,
             "total_procedentes": total_proc,
             "total_improcedentes": total_improc,
-            "pct_improcedentes": round(100 * (total_improc or 0) / total, 1) if total else 0,
+            "pct_improcedentes": pct,
             "promedio_diario": round((total_proc or 0) / dias) if dias else 0,
             "municipio_top": {"municipio": top_mun[0], "cantidad": top_mun[1]} if top_mun else None,
             "clasificacion_top": {"clasificacion": top_clas[0], "cantidad": top_clas[1]} if top_clas else None,
