@@ -13,7 +13,7 @@
 
 ## El proyecto
 
-El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) es el centro que centraliza la atención de emergencias en todo el estado de Sonora: cada llamada al 911 de los 72 municipios entra por sus operadores, que la clasifican y despachan a la corporación correspondiente. Como parte de la política de transparencia del estado, esas llamadas se publican en el portal de datos abiertos.
+El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) es el centro que centraliza la atención de emergencias en todo el estado de Sonora: cada llamada al 911 de los 72 municipios entra por sus operadores, que la clasifican y despachan a la corporación correspondiente. Como parte de la política de transparencia del estado, esas llamadas se publican en el [portal de datos abiertos](https://datos.sonora.gob.mx).
 
 Este proyecto aplica un ciclo MLOps completo sobre ese conjunto de datos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
 
@@ -30,9 +30,9 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 
 ## Los datos (y el primer obstáculo técnico)
 
-- **Portal de Datos Abiertos de Sonora:** llamadas procedentes 911, Q1+Q2 2026 (~531,495 registros)
-- **Portal de Datos Abiertos de Sonora:** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
-- **PhantomInsights/mexico-geojson:** geometría de los 72 municipios (72 features)
+- **[Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/923b485b-515e-4fb9-a4ac-cccbeb88cc92):** llamadas procedentes 911, Q1+Q2 2026 (~531,495 registros)
+- **[Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/19e5036d-dbe3-4e1d-b021-df5d47b6fb1f):** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
+- **[PhantomInsights/mexico-geojson](https://github.com/PhantomInsights/mexico-geojson):** geometría de los 72 municipios (72 features)
 
 Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel. Se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
 
