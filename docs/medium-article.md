@@ -1,6 +1,6 @@
 # Borrador: Artículo para Medium
 
-> **Instrucciones de uso:** copiar este contenido a Medium. Las imágenes ya están insertadas como preview (archivos en `docs/img/`); en Medium súbelas de nuevo una por una en el mismo lugar (Medium no acepta rutas locales).
+> **Instrucciones de uso:** copiar este contenido a Medium. Las imágenes ya están insertadas como preview (archivos en `docs/img/`). En Medium súbelas de nuevo una por una en el mismo lugar (Medium no acepta rutas locales).
 
 ---
 
@@ -17,7 +17,7 @@ El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e
 
 Este proyecto aplica un ciclo MLOps completo sobre ese conjunto de datos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
 
-El punto de partida fue un dashboard exploratorio de estos datos; la visualización describe qué ocurrió, pero no anticipa lo que sigue. El objetivo fue ir un paso más allá y responder preguntas con impacto operativo:
+El punto de partida fue un dashboard exploratorio de estos datos. La visualización describe qué ocurrió, pero no anticipa lo que sigue. El objetivo fue ir un paso más allá y responder preguntas con impacto operativo:
 
 1. **¿Cuántas llamadas se recibirán el día siguiente?** → para planear los turnos de operadores
 2. **¿Qué tipo de incidente reporta una llamada entrante?** → para enrutarla al área correspondiente
@@ -34,7 +34,7 @@ El punto de partida fue un dashboard exploratorio de estos datos; la visualizaci
 - **Portal de Datos Abiertos de Sonora:** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
 - **PhantomInsights/mexico-geojson:** geometría de los 72 municipios (72 features)
 
-Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel; se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
+Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel. Se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
 
 La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual, cualquiera que sea la máquina donde se ejecute.
 
@@ -67,7 +67,7 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 **Para la clasificación de incidente:** `municipio`, `hora`, `dia_semana`, `sexo_reportante`. La intuición: la mezcla de incidentes cambia muchísimo entre Hermosillo (urbano) y municipios rurales, y de madrugada domina seguridad mientras que de día dominan servicios médicos.
 
-**Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`. ¿Pocas? Sí, y es una restricción impuesta por los datos, no una decisión: las dos tablas tienen esquemas distintos; las improcedentes no traen municipio ni clasificación. Solo se puede usar lo que existe en *ambas* tablas y lo que se sabría *en el momento de contestar la llamada*. Es una lección de MLOps en la práctica: el modelo queda limitado por los datos disponibles al predecir, no por los que se desearía tener.
+**Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`. ¿Pocas? Sí, y es una restricción impuesta por los datos, no una decisión: las dos tablas tienen esquemas distintos y las improcedentes no traen municipio ni clasificación. Solo se puede usar lo que existe en *ambas* tablas y lo que se sabría *en el momento de contestar la llamada*. Es una lección de MLOps en la práctica: el modelo queda limitado por los datos disponibles al predecir, no por los que se desearía tener.
 
 ## Entrenamiento con tracking en MLflow
 
@@ -76,21 +76,21 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 ![El experimento c5i-sonora-911 en MLflow: cada modelo registrado como run con sus métricas](img/mlflow.png)
 *Los tres modelos versionados en MLflow: cada entrenamiento queda como un run con parámetros y métricas.*
 
-Detalle de diseño: el tracking es *best-effort*; si MLflow no responde, el entrenamiento sigue y exporta los artefactos igual. El pipeline no debería depender de su propia infraestructura de observabilidad.
+Detalle de diseño: el tracking es *best-effort*: si MLflow no responde, el entrenamiento sigue y exporta los artefactos igual. El pipeline no debería depender de su propia infraestructura de observabilidad.
 
 ## Evaluación: demostrar que el modelo supera al azar
 
 Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un baseline trivial no aporta valor.
 
-- **Forecast** — split **temporal** (train ene–may / test jun). MAE **173.8** vs 325.7 del baseline de media móvil 7d; MAPE **5.7%** vs 10.4%.
-- **Clasificación** — split aleatorio estratificado 80/20. Accuracy **0.587** vs 0.563 de la clase mayoritaria (~56%); F1-macro **0.262**.
-- **Improcedente** — split aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas). ROC-AUC **0.553** vs 0.5 del azar; recall **0.86**; calibración casi exacta.
+- **Forecast** — split **temporal** (train ene–may / test jun). MAE **173.8** vs 325.7 del baseline de media móvil 7d, MAPE **5.7%** vs 10.4%.
+- **Clasificación** — split aleatorio estratificado 80/20. Accuracy **0.587** vs 0.563 de la clase mayoritaria (~56%). F1-macro **0.262**.
+- **Improcedente** — split aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas). ROC-AUC **0.553** vs 0.5 del azar, recall **0.86** y calibración casi exacta.
 
 Tres decisiones metodológicas definieron la evaluación:
 
-- **Split temporal en el forecast (no aleatorio).** En series de tiempo, barajar los datos filtra información futura al entrenamiento (*leakage*). Train: ene–may; test: junio.
+- **Split temporal en el forecast (no aleatorio).** En series de tiempo, barajar los datos filtra información futura al entrenamiento (*leakage*). Train: ene–may, test: junio.
 - **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas, así que el accuracy solo premia a la clase mayoritaria. F1-macro pondera todas las clases por igual: el 0.262 confirma que las minoritarias siguen siendo difíciles.
-- **Entrenamiento en el periodo común (Q2) para el estimador de mal uso.** Las improcedentes solo cubren abr–jun; con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" e inflaba su AUC a 0.77. Con procedentes de Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas con precisión: media predicha 0.538 vs. observada 0.538.
+- **Entrenamiento en el periodo común (Q2) para el estimador de mal uso.** Las improcedentes solo cubren abr–jun. Con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" e inflaba su AUC a 0.77. Con procedentes de Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas con precisión: media predicha 0.538 vs. observada 0.538.
 
 ## Despliegue: los modelos servidos
 
@@ -135,17 +135,17 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 ## Hallazgos principales
 
 - **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96), con probabilidades calibradas al punto (media predicha = observada).
-- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes; sobre el periodo comparable, la magnitud del mal uso es aún mayor — y sustenta campañas de concientización en las franjas de mayor incidencia.
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable, la magnitud del mal uso es aún mayor — y sustenta campañas de concientización en las franjas de mayor incidencia.
 - **Las limitaciones también son resultados.** El estimador solo tiene 3 features por el esquema disjunto, y su AUC honesto de 0.55 muestra que no discrimina llamadas individuales: su valor es estimar la tasa por franja. Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
 
 ## Limitaciones, declaradas
 
-- **El detector discrimina poco a nivel llamada** (AUC honesto ~0.55): con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado); para filtrar llamadas individuales harían falta features compartidas más ricas (municipio, motivo).
+- **El detector discrimina poco a nivel llamada** (AUC honesto ~0.55): con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado). Para filtrar llamadas individuales harían falta features compartidas más ricas (municipio, motivo).
 - El periodo cubierto es de **6 meses**: no hay estacionalidad anual, ni feriados, ni clima.
 - **Esquemas disjuntos** entre procedentes e improcedentes (ya descrito arriba).
-- El monitoreo es **entre periodos**, no streaming; el ETL recrea las tablas completas.
+- El monitoreo es **entre periodos**, no streaming. El ETL recrea las tablas completas.
 - La fuente puede tener **sesgos de captura**: el Q1 de improcedentes fue excluido por inconsistencias de estructura.
-- El forecast es estatal agregado; un modelo por municipio necesitaría más historia por serie.
+- El forecast es estatal agregado. Un modelo por municipio necesitaría más historia por serie.
 
 ## Cómo reproducirlo
 
