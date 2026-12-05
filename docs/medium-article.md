@@ -50,7 +50,7 @@ Todo corre en Docker Compose, cinco servicios:
 - `mlflow` — tracking de experimentos + model registry
 - `trainer` — entrena los modelos bajo demanda (`make train`)
 
-Estructuré el repo siguiendo Cookiecutter Data Science v2 (adaptado a microservicios): `data/{raw,external,processed}`, `models/`, `reports/`, `ml/modeling/`.
+El repo sigue la estructura de Cookiecutter Data Science v2 (adaptada a microservicios): `data/{raw,external,processed}`, `models/`, `reports/`, `ml/modeling/`.
 
 ## 4. El ciclo MLOps, etapa por etapa
 
