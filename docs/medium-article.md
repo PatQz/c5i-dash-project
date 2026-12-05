@@ -4,7 +4,7 @@
 
 ---
 
-# Del Excel al modelo desplegado: un pipeline MLOps sobre 860,000 llamadas del 911 en Sonora
+# De Excel a modelo desplegado: un pipeline MLOps sobre 860,000 llamadas del 911 en Sonora
 
 *Cómo un dashboard de llamadas del C5i evolucionó a un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, desde la ingesta hasta el despliegue y el monitoreo.*
 
