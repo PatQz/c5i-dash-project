@@ -17,7 +17,7 @@ El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e
 
 Este proyecto aplica un ciclo MLOps completo sobre ese conjunto de datos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
 
-El proyecto se construyó sobre un dashboard que exploraba estos datos, pero un dashboard solo describe qué ocurrió. El objetivo fue ir un paso más allá y responder preguntas con impacto operativo:
+El punto de partida fue un dashboard exploratorio de estos datos; la visualización describe qué ocurrió, pero no anticipa lo que sigue. El objetivo fue ir un paso más allá y responder preguntas con impacto operativo:
 
 1. **¿Cuántas llamadas se recibirán el día siguiente?** → para planear los turnos de operadores
 2. **¿Qué tipo de incidente reporta una llamada entrante?** → para enrutarla al área correspondiente
