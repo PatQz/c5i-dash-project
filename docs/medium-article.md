@@ -11,9 +11,11 @@
 ![Smartphone marcando el número 911](img/portada-911.jpg)
 *Foto: Image Hunter / Pexels*
 
-## 1. De qué va esto
+## 1. El proyecto
 
-Este proyecto aplica un ciclo MLOps completo sobre un conjunto de datos de alto interés público: las llamadas al 911 del C5i de Sonora (el centro que centraliza todas las emergencias del estado), publicadas como datos abiertos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
+El **C5i** (Centro de Control, Comando, Comunicación, Cómputo, Coordinación e Inteligencia) es el centro que centraliza la atención de emergencias en todo el estado de Sonora: cada llamada al 911 de los 72 municipios entra por sus operadores, que la clasifican y despachan a la corporación correspondiente. Como parte de la política de transparencia del estado, esas llamadas se publican en el portal de datos abiertos.
+
+Este proyecto aplica un ciclo MLOps completo sobre ese conjunto de datos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
 
 El punto de partida fue un dashboard que ya graficaba estos datos, pero un dashboard solo describe qué ocurrió. El objetivo de este proyecto fue ir un paso más allá y responder preguntas accionables:
 
