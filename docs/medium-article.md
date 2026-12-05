@@ -38,7 +38,7 @@ Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y lo
 
 La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual en cualquier entorno.
 
-El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre no traía llamadas improcedentes, era una copia del archivo de procedentes de ese mismo periodo — un error de la fuente, no del formato. Sin datos confiables de Q1, **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo. Detalle que parecía menor y terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
+El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre resultó ser una copia del de procedentes de ese mismo periodo, un error de la fuente, no del formato. Sin datos confiables de Q1, **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo. Detalle que parecía menor y terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
 
 ## La arquitectura
 
