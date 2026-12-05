@@ -78,7 +78,7 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 Detalle de diseño: el tracking es *best-effort*; si MLflow no responde, el entrenamiento sigue y exporta los artefactos igual. El pipeline no debería depender de su propia infraestructura de observabilidad.
 
-## Evaluar contra un baseline (o no vale)
+## Evaluación: demostrar que el modelo supera al azar
 
 Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un baseline trivial no aporta valor.
 
