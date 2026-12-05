@@ -4,7 +4,7 @@
 
 ---
 
-# Del Excel al modelo en producción: le metí MLOps a 860,000 llamadas del 911 en Sonora
+# Del Excel al modelo en producción: armé un pipeline MLOps con 860,000 llamadas del 911 en Sonora
 
 *Cómo convertí un dashboard de llamadas del C5i en un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, y con varios golpes en el camino.*
 
@@ -13,7 +13,7 @@
 
 ## 1. De qué va esto
 
-Este proyecto le mete un ciclo MLOps completo a un dataset bastante interesante: las llamadas al 911 del C5i de Sonora (el centro que centraliza todas las emergencias del estado), publicadas como datos abiertos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
+Este proyecto aplica un ciclo MLOps completo sobre un dataset bastante interesante: las llamadas al 911 del C5i de Sonora (el centro que centraliza todas las emergencias del estado), publicadas como datos abiertos. En el primer semestre de 2026 son **más de 531,000 llamadas procedentes y 327,000 improcedentes**.
 
 Ya tenía un dashboard que graficaba estos datos, pero un dashboard solo te dice "qué pasó". Yo quería que el proyecto respondiera preguntas más útiles:
 
