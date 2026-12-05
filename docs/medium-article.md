@@ -67,7 +67,9 @@ Todas las transformaciones viven en `ml/features.py`. Es la misma función que u
 
 **Para la clasificación de incidente:** `municipio`, `hora`, `dia_semana`, `sexo_reportante`. La intuición: la mezcla de incidentes cambia muchísimo entre Hermosillo (urbano) y municipios rurales, y de madrugada domina seguridad mientras que de día dominan servicios médicos.
 
-**Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`. ¿Pocas? Sí, y es una restricción impuesta por los datos, no una decisión: las dos tablas tienen esquemas distintos y las improcedentes no traen municipio ni clasificación. Solo se puede usar lo que existe en *ambas* tablas y lo que se sabría *en el momento de contestar la llamada*. Es una lección de MLOps en la práctica: el modelo queda limitado por los datos disponibles al predecir, no por los que se desearía tener.
+**Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`, y es restricción impuesta por los datos, no una decisión. Las tablas no comparten esquema (las improcedentes no traen municipio ni clasificación), así que solo quedan las features presentes en *ambas* y disponibles *al contestar la llamada*.
+
+Lección de MLOps en la práctica: el modelo queda limitado por los datos que tendrás al predecir, no por los que quisieras tener.
 
 ## Entrenamiento con tracking en MLflow
 
