@@ -85,13 +85,13 @@ Cada modelo se evalúa contra una referencia ingenua. Si tu modelo no le gana al
 | Modelo | Split | Métricas | Baseline | Resultado |
 |---|---|---|---|---|
 | Forecast | **Temporal** (train ene–may / test jun) | MAE, RMSE, MAPE | Media móvil 7d | MAE **173.8** vs 325.7; MAPE **5.7%** vs 10.4% |
-| Clasificación | Aleatorio estratificado 80/20 | Accuracy, **F1-macro** | Clase mayoritaria (~56%) | Accuracy **0.589** vs 0.563; F1-macro **0.263** |
+| Clasificación | Aleatorio estratificado 80/20 | Accuracy, **F1-macro** | Clase mayoritaria (~56%) | Accuracy **0.587** vs 0.563; F1-macro **0.262** |
 | Improcedente | Aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas) | ROC-AUC, F1, recall | Azar (AUC=0.5) | ROC-AUC **0.553**, recall **0.86**, calibración casi exacta |
 
 Tres decisiones metodológicas que defendí en clase:
 
 - **El forecast NO usa split aleatorio.** En series de tiempo, barajar los datos deja que el modelo "vea el futuro" para predecir el pasado (*leakage*). El test siempre es junio, el mes más reciente.
-- **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso mi accuracy de 0.589 vs baseline 0.563 se ve modesto pero el F1-macro de 0.263 cuenta la historia real: las clases chicas siguen siendo difíciles.
+- **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso mi accuracy de 0.587 vs baseline 0.563 se ve modesto pero el F1-macro de 0.262 cuenta la historia real: las clases chicas siguen siendo difíciles.
 - **El detector de improcedentes solo entrena con el periodo donde ambas clases existen.** Las improcedentes solo cubren Q2 (abr–jun); las procedentes, todo el semestre. Entrenado con los 6 meses, el modelo reportaba AUC 0.77, pero el número era mentira: aprendía el atajo "mes ≤ 3 → procedente seguro" con meses donde las improcedentes ni siquiera existen. Filtrando las procedentes a Q2 el AUC honesto baja a 0.55 (con hora y día no hay cómo separar una broma de una emergencia a nivel llamada) pero las probabilidades quedan calibradas casi exactas: media predicha 0.538 contra 0.538 observada en junio.
 
 ### 4.4 Despliegue: los modelos en producción
@@ -158,6 +158,8 @@ make monitor               # reporte de drift
 - Dashboard → http://localhost:8050
 - API/Swagger → http://localhost:8000/docs
 - MLflow → http://localhost:5001
+
+Y una última capa de reproducibilidad: cada push corre tests unitarios (`pytest tests/`) y el build completo de Docker en GitHub Actions, así que el repo se valida solo en cada cambio.
 
 ## 8. Cierre
 
