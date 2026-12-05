@@ -21,7 +21,7 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 
 1. **¿Cuántas llamadas se recibirán el día siguiente?** → para planear los turnos de operadores
 2. **¿Qué tipo de incidente reporta una llamada entrante?** → para enrutarla al área correspondiente
-3. **¿Qué proporción de las llamadas de cada franja horaria es mal uso del servicio?** → porque en el trimestre con datos de ambos tipos de llamada, **más del 50% del volumen del 911 fue improcedente**
+3. **¿Qué proporción de las llamadas de cada franja horaria es mal uso del servicio?** → en el trimestre comparable, **más del 50% del volumen fue improcedente**
 
 ***Aclaración de alcance:*** *esto es una experimentación aplicada sobre datos abiertos, un prototipo académico, no un sistema real del C5i. Todo el código está en el repo y se puede reproducir.*
 
@@ -36,7 +36,7 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 
 Los datos vienen en Excel crudo: el ETL los descarga del portal, los limpia y los carga a PostgreSQL. En la ingesta aparecieron dos obstáculos:
 
-- **El portal bloquea el User-Agent por defecto de `requests`.** La descarga fallaba con errores 403/500 hasta enviar cabeceras de navegador, detalle documentado en el ETL para que `make etl` funcione sin intervención manual en cualquier entorno.
+- **El portal bloquea el User-Agent por defecto de `requests`.** La descarga fallaba con errores 403/500 hasta enviar cabeceras de navegador. El detalle quedó documentado en el ETL para que `make etl` funcione sin intervención manual en cualquier entorno.
 - **El archivo de improcedentes de Q1 era una copia del de procedentes** (error de la fuente, no del formato). Sin datos confiables de ese trimestre, **las improcedentes solo cubren Q2 (abr–jun)**, algo que terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
 
 ## La arquitectura
@@ -88,7 +88,7 @@ Tres decisiones metodológicas definieron la evaluación:
 
 - **Split temporal en el forecast (no aleatorio):** barajar filtraría información futura (*leakage*). Train: ene–may, test: junio.
 - **F1-macro en clasificación:** "Seguridad" concentra el 56% de las llamadas y el accuracy solo premiaría a la clase mayoritaria.
-- **Entrenamiento en el periodo común (Q2):** con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" y su AUC 0.77 era artificial. Con Q2 el AUC honesto es 0.55, pero las probabilidades quedan calibradas: media predicha 0.538 vs. observada 0.538.
+- **Entrenamiento en el periodo común (Q2):** con los 6 meses de procedentes el modelo aprendía el atajo "mes ≤ 3 → procedente" (AUC 0.77 artificial). Con Q2: AUC honesto 0.55 y calibración casi exacta (0.538 predicho vs. observado).
 
 ## Despliegue: los modelos servidos
 
@@ -131,14 +131,14 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 ## Hallazgos principales
 
 - **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%), y el estimador de mal uso reproduce el patrón real casi celda por celda (correlación 0.96) con probabilidades calibradas al punto.
-- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes** (54.7%): el 38% agregado mezclaba 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable la magnitud del mal uso es aún mayor y sustenta campañas de concientización en las franjas críticas.
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes** (54.7%): el 38% agregado mezclaba 6 meses de procedentes con solo 3 de improcedentes. La magnitud sustenta campañas de concientización en las franjas críticas.
 - **Las limitaciones también son resultados.** Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
 
 ## Limitaciones, declaradas
 
-- **El estimador discrimina poco a nivel llamada** (AUC ~0.55): con solo hora y día, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Sirve como estimador de tasa por franja; filtrar llamadas individuales requeriría features compartidas más ricas.
+- **El estimador discrimina poco a nivel llamada** (AUC ~0.55): con solo hora y día, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Sirve como estimador de tasa por franja.
 - **6 meses de datos:** sin estacionalidad anual, feriados ni clima.
-- **Monitoreo entre periodos,** no streaming; el ETL recrea las tablas completas.
+- **Monitoreo entre periodos,** no streaming. El ETL recrea las tablas completas.
 - **Forecast estatal agregado:** un modelo por municipio necesitaría más historia por serie.
 
 ## Cómo reproducirlo
