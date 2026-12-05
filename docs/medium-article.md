@@ -4,9 +4,9 @@
 
 ---
 
-# Del Excel al modelo en producción: un pipeline MLOps sobre 860,000 llamadas del 911 en Sonora
+# Del Excel al modelo desplegado: un pipeline MLOps sobre 860,000 llamadas del 911 en Sonora
 
-*Cómo un dashboard de llamadas del C5i evolucionó a un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, y las decisiones metodológicas que lo sostienen.*
+*Cómo un dashboard de llamadas del C5i evolucionó a un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, desde la ingesta hasta el despliegue y el monitoreo.*
 
 ![Smartphone marcando el número 911](img/portada-911.jpg)
 *Foto: Image Hunter / Pexels*
@@ -94,7 +94,7 @@ Tres decisiones metodológicas definieron la evaluación:
 - **F1-macro en clasificación.** "Seguridad" concentra el 56% de las llamadas: un modelo que siempre dice "Seguridad" saca 56% de accuracy sin aprender nada. F1-macro le da el mismo peso a todas las clases y expone ese truco. Por eso el accuracy de 0.587 vs baseline 0.563 se ve modesto pero el F1-macro de 0.262 cuenta la historia real: las clases minoritarias siguen siendo difíciles.
 - **El estimador de mal uso solo entrena con el periodo donde ambas clases existen.** Las improcedentes solo cubren Q2 (abr–jun); las procedentes, todo el semestre. Entrenado con los 6 meses, el modelo reportaba AUC 0.77, pero esa cifra era un artefacto de la evaluación: aprendía el atajo "mes ≤ 3 → procedente seguro" con meses donde las improcedentes ni siquiera existen. Al filtrar las procedentes a Q2 el AUC honesto baja a 0.55 (con hora y día no es posible separar una broma de una emergencia a nivel llamada), pero las probabilidades quedan calibradas con precisión: media predicha 0.538 contra 0.538 observada en junio.
 
-### 4.4 Despliegue: los modelos en producción
+### 4.4 Despliegue: los modelos servidos
 
 Los artefactos se exportan a `models/*.joblib` + `metrics.json`. La API los carga y sirve cuatro endpoints:
 
@@ -105,7 +105,7 @@ POST /api/predict/improcedente           → {hora, dia_semana, mes} → probabi
 POST /api/predict/clasificacion          → {municipio, hora, dia_semana, sexo} → top-3
 ```
 
-El forecast en producción es **recursivo**: la predicción del día N se convierte en el lag del día N+1.
+El forecast desplegado es **recursivo**: la predicción del día N se convierte en el lag del día N+1.
 
 El componente más interactivo del despliegue es el panel de ML del dashboard: se mueve un slider de hora, se elige día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio, el modelo estima **52.7% de probabilidad de improcedencia** contra una tasa real observada de 54.3% en esa misma franja, coherente con el patrón de mayor mal uso en noches de fin de semana. El mismo panel incluye un heatmap día × hora que compara lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es una validación visual de que el modelo aprendió el patrón y no ruido.
 
@@ -113,7 +113,7 @@ El componente más interactivo del despliegue es el panel de ML del dashboard: s
 *La API expone los modelos como endpoints REST documentados en /docs.*
 
 ![El panel PREDICCIÓN del dashboard: histórico y pronóstico de 14 días](img/dash-forecast.png)
-*El forecast en producción: histórico real (gris) contra el pronóstico recursivo (amarillo).*
+*El forecast servido: histórico real (gris) contra el pronóstico recursivo (amarillo).*
 
 ![Widget interactivo: velocímetro de probabilidad y clasificador top-3](img/dash-widgets.png)
 *El widget en vivo: sábado 20h, junio → 52.7% de probabilidad de mal uso, y abajo la tasa real observada (54.3%).*
