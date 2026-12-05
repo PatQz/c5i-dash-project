@@ -135,6 +135,7 @@ La parte que más disfruté construir fue el panel interactivo del dashboard: mu
 
 ## 6. Limitaciones, declaradas
 
+- **El detector sobre-estima la probabilidad ~11 puntos.** Comparando celda a celda contra la tasa real de junio, el modelo reproduce el patrón temporal casi perfecto (correlación 0.97) pero sus probabilidades medias son 0.65 contra 0.54 observado: aplana las franjas frías hacia arriba. Es el típico problema de calibración de gradient boosting; la corrección sería Platt scaling o regresión isotónica.
 - Solo tengo **6 meses de datos**: no hay estacionalidad anual, ni feriados, ni clima.
 - **Esquemas disjuntos** entre procedentes e improcedentes (ya contado arriba).
 - El monitoreo es **entre periodos**, no streaming; el ETL recrea las tablas completas.
