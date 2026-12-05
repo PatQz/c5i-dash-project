@@ -161,9 +161,7 @@ Como capa adicional de reproducibilidad, cada push ejecuta tests unitarios (`pyt
 
 ## Cierre
 
-La diferencia entre "un notebook que entrena un modelo" y "una solución MLOps" no es el algoritmo, es todo lo demás: features en una sola fuente, evaluación contra baselines, split temporal correcto, tracking, artefactos versionados, serving desacoplado y monitoreo.
-
-Todas esas piezas quedaron en este repo, y se levantan con dos comandos.
+La diferencia entre un notebook que entrena un modelo y una solución MLOps no es el algoritmo, es todo lo demás: features en una sola fuente, evaluación contra baselines, split temporal correcto, tracking, artefactos versionados, serving desacoplado y monitoreo. Todas esas piezas quedaron en este repo y se levantan con dos comandos.
 
 **Repositorio:** https://github.com/PatQz/c5i-dash-project
 
