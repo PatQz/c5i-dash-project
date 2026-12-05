@@ -112,4 +112,4 @@ El par predicho-vs-observado del panel ML es la validación visual del serving: 
 - Solo ~6 meses de datos → no hay estacionalidad anual ni features externas (feriados, clima).
 - El modelo de improcedentes usa solo 3 features por el esquema disjunto de las tablas → discrimina poco a nivel llamada (AUC ~0.55); su uso real es estimar tasas por franja (ver nota de cobertura arriba).
 - El ETL recrea las tablas en cada corrida → el monitoreo compara periodos históricos, no streaming en tiempo real.
-- El portal de Sonora puede tener sesgos de captura (el Q1 de improcedentes fue excluido por inconsistencias de estructura).
+- El portal de Sonora puede tener errores de publicación (el archivo de improcedentes de Q1 era una copia del de procedentes; fue excluido).

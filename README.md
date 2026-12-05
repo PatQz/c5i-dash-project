@@ -89,7 +89,7 @@ flowchart LR
 * **Llamadas Improcedentes 911:** [Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/Llamadas%20Improcedentes%20911)
 * **Geometría de Municipios:** [PhantomInsights México GeoJSON (Sonora)](https://github.com/PhantomInsights/mexico-geojson/blob/main/2023/states/Sonora.json)
 
-> **Ojo:** por ahora solo están las **improcedentes del segundo trimestre de 2026**. Los archivos del primer trimestre venían con la estructura movida; se integran conforme se validen.
+> **Ojo:** por ahora solo están las **improcedentes del segundo trimestre de 2026**. El archivo del primer trimestre publicado en el portal era en realidad una copia del de procedentes; se integrará cuando la fuente lo corrija.
 
 ---
 

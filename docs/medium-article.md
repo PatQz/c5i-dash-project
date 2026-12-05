@@ -38,7 +38,7 @@ Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y lo
 
 La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual en cualquier entorno.
 
-El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre venía con la estructura movida y quedó fuera de la carga. Así, **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo — detalle que parecía menor y terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
+El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre no traía llamadas improcedentes, era una copia del archivo de procedentes de ese mismo periodo — un error de la fuente, no del formato. Sin datos confiables de Q1, **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo. Detalle que parecía menor y terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
 
 ## La arquitectura
 
@@ -148,7 +148,7 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 - El periodo cubierto es de **6 meses**: no hay estacionalidad anual, ni feriados, ni clima.
 - **Esquemas disjuntos** entre procedentes e improcedentes (ya descrito arriba).
 - El monitoreo es **entre periodos**, no streaming. El ETL recrea las tablas completas.
-- La fuente puede tener **sesgos de captura**: el Q1 de improcedentes fue excluido por inconsistencias de estructura.
+- La fuente puede tener **errores de publicación**: el Q1 de improcedentes llegó como copia del archivo de procedentes y fue excluido.
 - El forecast es estatal agregado. Un modelo por municipio necesitaría más historia por serie.
 
 ## Cómo reproducirlo
