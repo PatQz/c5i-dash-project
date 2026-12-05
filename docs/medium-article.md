@@ -6,7 +6,7 @@
 
 # Del Excel al modelo en producción: un pipeline MLOps sobre 860,000 llamadas del 911 en Sonora
 
-*Cómo convertí un dashboard de llamadas del C5i en un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, y las decisiones metodológicas que lo sostienen.*
+*Cómo un dashboard de llamadas del C5i evolucionó a un pipeline completo de Ciencia de Datos, con tres modelos, MLflow, Evidently y Docker, y las decisiones metodológicas que lo sostienen.*
 
 ![Smartphone marcando el número 911](img/portada-911.jpg)
 *Foto: Image Hunter / Pexels*
