@@ -105,7 +105,11 @@ POST /api/predict/clasificacion          → {municipio, hora, dia_semana, sexo}
 
 El forecast desplegado es **recursivo**: la predicción del día N se convierte en el lag del día N+1.
 
-El componente más interactivo del despliegue es el panel de ML del dashboard: se mueve un slider de hora, se elige día y mes, y el modelo responde en vivo. Para un sábado a las 20:00 de junio, el modelo estima **52.7% de probabilidad de improcedencia** contra una tasa real observada de 54.3% en esa misma franja, coherente con el patrón de mayor mal uso en noches de fin de semana. El mismo panel incluye un heatmap día × hora que compara lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es una validación visual de que el modelo aprendió el patrón y no ruido.
+El componente más interactivo del despliegue es el panel de ML del dashboard: se mueve un slider de hora, se elige día y mes, y el modelo responde en vivo.
+
+Para un sábado a las 20:00 de junio, el modelo estima **52.7% de probabilidad de improcedencia** contra una tasa real observada de 54.3% en esa misma franja, coherente con el patrón de mayor mal uso en noches de fin de semana.
+
+El mismo panel incluye un heatmap día × hora que compara lo que el modelo predice contra la tasa real observada en los datos: que ambos mapas se vean casi iguales es una validación visual de que el modelo aprendió el patrón y no ruido.
 
 ![Swagger UI de la API con los endpoints de predicción](img/swagger.png)
 *La API expone los modelos como endpoints REST documentados en /docs.*
@@ -121,20 +125,22 @@ El componente más interactivo del despliegue es el panel de ML del dashboard: s
 
 ## Monitoreo de drift con Evidently
 
-`make monitor` corre Evidently comparando la distribución de las features del periodo de entrenamiento (ene–may) contra el más reciente (junio) y genera `reports/drift_report.html`. Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo detecta.
+`make monitor` corre Evidently comparando la distribución de las features del periodo de entrenamiento (ene–may) contra el más reciente (junio) y genera `reports/drift_report.html`.
+
+Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo detecta.
 
 ![Reporte de data drift de Evidently](img/drift.png)
 *El reporte de drift: compara la distribución de cada feature entre el periodo de entrenamiento y el mes más reciente.*
 
 ## Hallazgos principales
 
-- **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96) y con probabilidades calibradas con precisión (media predicha = media observada).
-- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** La cifra agregada del dataset sugiere 38%, pero ese porcentaje mezcla 6 meses de procedentes con solo 3 de improcedentes; calculada sobre el periodo comparable, la magnitud del mal uso es aún mayor. Es un hallazgo que merece análisis propio y sustenta campañas de concientización en las franjas de mayor incidencia.
-- **Las limitaciones también son resultados.** El estimador de mal uso solo tiene 3 features porque las tablas no comparten esquema, y su AUC honesto de 0.55 indica que no discrimina llamadas individuales; su valor está en estimar la tasa por franja, que es como realmente lo usa el dashboard. El descubrimiento de que el AUC 0.77 original estaba inflado por la cobertura dispareja de las tablas es probablemente la lección MLOps más valiosa de todo el proyecto.
+- **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96), con probabilidades calibradas al punto (media predicha = observada).
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes; sobre el periodo comparable, la magnitud del mal uso es aún mayor — y sustenta campañas de concientización en las franjas de mayor incidencia.
+- **Las limitaciones también son resultados.** El estimador solo tiene 3 features por el esquema disjunto, y su AUC honesto de 0.55 muestra que no discrimina llamadas individuales: su valor es estimar la tasa por franja. Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
 
 ## Limitaciones, declaradas
 
-- **El detector discrimina poco a nivel llamada.** Su AUC honesto dentro del periodo común es ~0.55: con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado), no como filtro por llamada; para lo segundo harían falta features compartidas más ricas (municipio, motivo).
+- **El detector discrimina poco a nivel llamada** (AUC honesto ~0.55): con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado); para filtrar llamadas individuales harían falta features compartidas más ricas (municipio, motivo).
 - El periodo cubierto es de **6 meses**: no hay estacionalidad anual, ni feriados, ni clima.
 - **Esquemas disjuntos** entre procedentes e improcedentes (ya descrito arriba).
 - El monitoreo es **entre periodos**, no streaming; el ETL recrea las tablas completas.
@@ -161,7 +167,9 @@ Como capa adicional de reproducibilidad, cada push ejecuta tests unitarios (`pyt
 
 ## Cierre
 
-La diferencia entre "un notebook que entrena un modelo" y "una solución MLOps" no es el algoritmo, es todo lo demás: features en una sola fuente, evaluación contra baselines, split temporal correcto, tracking, artefactos versionados, serving desacoplado y monitoreo. Todas esas piezas quedaron en este repo, y se levantan con dos comandos.
+La diferencia entre "un notebook que entrena un modelo" y "una solución MLOps" no es el algoritmo, es todo lo demás: features en una sola fuente, evaluación contra baselines, split temporal correcto, tracking, artefactos versionados, serving desacoplado y monitoreo.
+
+Todas esas piezas quedaron en este repo, y se levantan con dos comandos.
 
 **Repositorio:** https://github.com/PatQz/c5i-dash-project
 
