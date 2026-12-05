@@ -130,18 +130,16 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 
 ## Hallazgos principales
 
-- **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%). El estimador de mal uso reproduce el patrón temporal real casi celda por celda (correlación 0.96), con probabilidades calibradas al punto (media predicha = observada).
-- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes.** El 38% agregado mezcla 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable, la magnitud del mal uso es aún mayor y sustenta campañas de concientización en las franjas de mayor incidencia.
-- **Las limitaciones también son resultados.** El estimador solo tiene 3 features por el esquema disjunto, y su AUC honesto de 0.55 muestra que no discrimina llamadas individuales: su valor es estimar la tasa por franja. Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
+- **Los tres modelos superan su baseline.** El forecast reduce el error ~47% frente a la media móvil (MAPE 5.7% vs 10.4%), y el estimador de mal uso reproduce el patrón real casi celda por celda (correlación 0.96) con probabilidades calibradas al punto.
+- **Más de la mitad de las llamadas al 911 en Q2 fueron improcedentes** (54.7%): el 38% agregado mezclaba 6 meses de procedentes con solo 3 de improcedentes. Sobre el periodo comparable la magnitud del mal uso es aún mayor y sustenta campañas de concientización en las franjas críticas.
+- **Las limitaciones también son resultados.** Descubrir que el AUC 0.77 original estaba inflado por la cobertura dispareja es probablemente la lección MLOps más valiosa del proyecto.
 
 ## Limitaciones, declaradas
 
-- **El detector discrimina poco a nivel llamada** (AUC honesto ~0.55): con solo hora y día de la semana, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Funciona como estimador de tasa por franja (correlación 0.96 contra lo observado). Para filtrar llamadas individuales harían falta features compartidas más ricas (municipio, motivo).
-- El periodo cubierto es de **6 meses**: no hay estacionalidad anual, ni feriados, ni clima.
-- **Esquemas disjuntos** entre procedentes e improcedentes (ya descrito arriba).
-- El monitoreo es **entre periodos**, no streaming. El ETL recrea las tablas completas.
-- La fuente puede tener **errores de publicación**: el Q1 de improcedentes llegó como copia del archivo de procedentes y fue excluido.
-- El forecast es estatal agregado. Un modelo por municipio necesitaría más historia por serie.
+- **El estimador discrimina poco a nivel llamada** (AUC ~0.55): con solo hora y día, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Sirve como estimador de tasa por franja; filtrar llamadas individuales requeriría features compartidas más ricas.
+- **6 meses de datos:** sin estacionalidad anual, feriados ni clima.
+- **Monitoreo entre periodos,** no streaming; el ETL recrea las tablas completas.
+- **Forecast estatal agregado:** un modelo por municipio necesitaría más historia por serie.
 
 ## Cómo reproducirlo
 
