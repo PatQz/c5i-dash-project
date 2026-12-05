@@ -30,11 +30,9 @@ El proyecto se construyó sobre un dashboard que exploraba estos datos, pero un 
 
 ## 2. Los datos (y el primer obstáculo técnico)
 
-| Fuente | Contenido | Registros |
-|---|---|---|
-| Portal de Datos Abiertos de Sonora | Llamadas procedentes 911, Q1+Q2 2026 | ~531,495 |
-| Portal de Datos Abiertos de Sonora | Llamadas improcedentes 911, Q2 2026 | ~327,633 |
-| PhantomInsights/mexico-geojson | Geometría de los 72 municipios | 72 features |
+- **Portal de Datos Abiertos de Sonora:** llamadas procedentes 911, Q1+Q2 2026 (~531,495 registros)
+- **Portal de Datos Abiertos de Sonora:** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
+- **PhantomInsights/mexico-geojson:** geometría de los 72 municipios (72 features)
 
 Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel; se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
 
@@ -46,13 +44,11 @@ Todo corre en Docker Compose, cinco servicios:
 
 ![Diagrama de arquitectura: ETL carga a PostgreSQL, el trainer genera modelos, la API los sirve y el dashboard los consume](img/arquitectura.png)
 
-| Servicio | Qué hace |
-|---|---|
-| `db` | PostgreSQL 15 |
-| `api-ubuntu` | FastAPI, consultas analíticas + endpoints de predicción |
-| `dashboard` | Dash/Plotly, exploración + panel de ML |
-| `mlflow` | Tracking de experimentos + model registry |
-| `trainer` | Entrena los modelos bajo demanda (`make train`) |
+- `db` — PostgreSQL 15
+- `api-ubuntu` — FastAPI: consultas analíticas + endpoints de predicción
+- `dashboard` — Dash/Plotly: exploración + panel de ML
+- `mlflow` — tracking de experimentos + model registry
+- `trainer` — entrena los modelos bajo demanda (`make train`)
 
 Estructuré el repo siguiendo Cookiecutter Data Science v2 (adaptado a microservicios): `data/{raw,external,processed}`, `models/`, `reports/`, `ml/modeling/`.
 
@@ -84,11 +80,9 @@ Detalle de diseño: el tracking es *best-effort*; si MLflow no responde, el entr
 
 Cada modelo se evalúa contra una referencia ingenua: un modelo que no supera un baseline trivial no aporta valor.
 
-| Modelo | Split | Métricas | Baseline | Resultado |
-|---|---|---|---|---|
-| Forecast | **Temporal** (train ene–may / test jun) | MAE, RMSE, MAPE | Media móvil 7d | MAE **173.8** vs 325.7; MAPE **5.7%** vs 10.4% |
-| Clasificación | Aleatorio estratificado 80/20 | Accuracy, **F1-macro** | Clase mayoritaria (~56%) | Accuracy **0.587** vs 0.563; F1-macro **0.262** |
-| Improcedente | Aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas) | ROC-AUC, F1, recall | Azar (AUC=0.5) | ROC-AUC **0.553**, recall **0.86**, calibración casi exacta |
+- **Forecast** — split **temporal** (train ene–may / test jun). MAE **173.8** vs 325.7 del baseline de media móvil 7d; MAPE **5.7%** vs 10.4%.
+- **Clasificación** — split aleatorio estratificado 80/20. Accuracy **0.587** vs 0.563 de la clase mayoritaria (~56%); F1-macro **0.262**.
+- **Improcedente** — split aleatorio estratificado 80/20 **sobre Q2** (periodo común a ambas tablas). ROC-AUC **0.553** vs 0.5 del azar; recall **0.86**; calibración casi exacta.
 
 Tres decisiones metodológicas definieron la evaluación:
 
