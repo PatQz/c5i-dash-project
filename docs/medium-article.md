@@ -34,11 +34,10 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 - **[Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/19e5036d-dbe3-4e1d-b021-df5d47b6fb1f):** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
 - **[PhantomInsights/mexico-geojson](https://github.com/PhantomInsights/mexico-geojson):** geometría de los 72 municipios (72 features)
 
-Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel. Se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
+Los datos vienen en Excel crudo: el ETL los descarga del portal, los limpia y los carga a PostgreSQL. En la ingesta aparecieron dos obstáculos:
 
-La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual en cualquier entorno.
-
-El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre resultó ser una copia del de procedentes de ese mismo periodo, un error de la fuente, no del formato. Sin datos confiables de Q1, **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo. Detalle que parecía menor y terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
+- **El portal bloquea el User-Agent por defecto de `requests`.** La descarga fallaba con errores 403/500 hasta enviar cabeceras de navegador — detalle documentado en el ETL para que `make etl` funcione sin intervención manual en cualquier entorno.
+- **El archivo de improcedentes de Q1 era una copia del de procedentes** (error de la fuente, no del formato). Sin datos confiables de ese trimestre, **las improcedentes solo cubren Q2 (abr–jun)**, algo que terminó definiendo cómo se entrena y evalúa el estimador de mal uso.
 
 ## La arquitectura
 
