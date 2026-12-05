@@ -22,9 +22,9 @@ El proyecto se construyó sobre un dashboard que exploraba estos datos, pero un 
 ![El dashboard original: KPIs, evolución temporal, heatmap día por hora, perfil del reportante y mapa de municipios](img/dash-general.png)
 *El punto de partida: el dashboard exploratorio que ya graficaba las 800,000+ llamadas.*
 
-1. **¿Cuántas llamadas van a llegar mañana?** → para planear turnos de operadores
-2. **¿De qué tipo será esta llamada?** → para enrutarla al operador correcto
-3. **¿Esta llamada que acaba de entrar es probablemente una broma o mal uso?** → porque en el trimestre con datos de ambos tipos de llamada, **más del 50% del volumen del 911 fue improcedente**.
+1. **¿Cuántas llamadas se recibirán el día siguiente?** → para planear los turnos de operadores
+2. **¿Qué tipo de incidente reporta una llamada entrante?** → para enrutarla al área correspondiente
+3. **¿Qué proporción de las llamadas de cada franja horaria es mal uso del servicio?** → porque en el trimestre con datos de ambos tipos de llamada, **más del 50% del volumen del 911 fue improcedente**
 
 **Aclaración de alcance:** esto es una experimentación aplicada sobre datos abiertos, un prototipo académico, no un sistema real del C5i. Todo el código está en el repo y se puede reproducir.
 
