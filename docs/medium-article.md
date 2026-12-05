@@ -59,16 +59,11 @@ El recorrido completo que sigue cada llamada: los datos crudos se transforman en
 
 ## Una sola fuente de verdad para los features
 
-Todas las transformaciones viven en `ml/features.py`. Es la misma función que usa el trainer y la que usa la API al servir. Esto evita el *training-serving skew*, el problema clásico donde el modelo recibe features distintos en producción de los que vio en entrenamiento.
+Todas las transformaciones viven en `ml/features.py`: la misma función que usa el trainer y la API al servir, lo que evita el *training-serving skew* (que el modelo reciba features distintos en producción de los que vio en entrenamiento).
 
-**Para el forecast** (regresión sobre la serie diaria de llamadas):
-- `dia_semana`, `mes`, `dia_del_ano` → estacionalidad
-- `lag_1`, `lag_7` → el mejor predictor de cuántas llamadas hay hoy es cuántas hubo ayer y el mismo día de la semana pasada
-- `media_movil_7d` → el nivel reciente suavizado
-
-**Para la clasificación de incidente:** `municipio`, `hora`, `dia_semana`, `sexo_reportante`. La intuición: la mezcla de incidentes cambia muchísimo entre Hermosillo (urbano) y municipios rurales, y de madrugada domina seguridad mientras que de día dominan servicios médicos.
-
-**Para el estimador de mal uso:** solo `hora`, `dia_semana`, `mes`, y es restricción impuesta por los datos, no una decisión. Las tablas no comparten esquema (las improcedentes no traen municipio ni clasificación), así que solo quedan las features presentes en *ambas* y disponibles *al contestar la llamada*.
+- **Forecast** (regresión sobre la serie diaria): `dia_semana`, `mes`, `dia_del_ano` para estacionalidad, `lag_1`/`lag_7` (el mejor predictor es ayer y el mismo día de la semana pasada) y `media_movil_7d` (nivel reciente).
+- **Clasificación de incidente:** `municipio`, `hora`, `dia_semana`, `sexo_reportante`. La mezcla de incidentes cambia mucho entre Hermosillo y municipios rurales, y de madrugada domina seguridad frente a servicios de día.
+- **Estimador de mal uso:** solo `hora`, `dia_semana`, `mes` — no por decisión sino porque son las únicas features presentes en *ambas* tablas y disponibles *al contestar la llamada*.
 
 Lección de MLOps en la práctica: el modelo queda limitado por los datos que tendrás al predecir, no por los que quisieras tener.
 
