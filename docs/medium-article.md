@@ -136,7 +136,7 @@ Si el mundo se aleja de lo que el modelo aprendió (*data drift*) el reporte lo 
 
 ## Limitaciones, declaradas
 
-- **El estimador discrimina poco a nivel llamada** (AUC ~0.55): con solo hora y día, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Sirve como estimador de tasa por franja.
+- **El estimador discrimina poco a nivel llamada** (AUC ~0.55): con solo hora y día, una broma y una emergencia de sábado por la noche son estadísticamente casi iguales. Sirve como estimador de tasa por franja. Filtrar llamadas individuales requeriría features compartidas más ricas.
 - **6 meses de datos:** sin estacionalidad anual, feriados ni clima.
 - **Monitoreo entre periodos,** no streaming. El ETL recrea las tablas completas.
 - **Forecast estatal agregado:** un modelo por municipio necesitaría más historia por serie.
