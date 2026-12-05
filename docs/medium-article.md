@@ -28,7 +28,7 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 ![El dashboard original: KPIs, evolución temporal, heatmap día por hora, perfil del reportante y mapa de municipios](img/dash-general.png)
 *El punto de partida: el dashboard exploratorio que ya graficaba las 800,000+ llamadas.*
 
-## Los datos (y el primer obstáculo técnico)
+## Los datos (y sus obstáculos)
 
 - **[Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/923b485b-515e-4fb9-a4ac-cccbeb88cc92):** llamadas procedentes 911, Q1+Q2 2026 (~531,495 registros)
 - **[Portal de Datos Abiertos de Sonora](https://datos.sonora.gob.mx/dataset/19e5036d-dbe3-4e1d-b021-df5d47b6fb1f):** llamadas improcedentes 911, Q2 2026 (~327,633 registros)
@@ -37,6 +37,8 @@ El punto de partida fue un dashboard exploratorio de estos datos. La visualizaci
 Los datos vienen en Excel crudo. El ETL los descarga del portal, los limpia y los carga a PostgreSQL. El primer problema digno de mención ocurrió en la ingesta: **el portal bloquea el User-Agent por defecto de `requests`**. La descarga fallaba con errores 403/500 y páginas HTML en lugar del Excel. Se resolvió enviando un User-Agent de navegador en las cabeceras HTTP, y con eso los 10 MB de datos descargan sin contratiempos.
 
 La lección: la reproducibilidad también depende de fuentes externas hostiles. El ETL documenta este detalle para que `make etl` funcione sin intervención manual en cualquier entorno.
+
+El segundo obstáculo fue la cobertura: el archivo de improcedentes del primer trimestre venía con la estructura movida (columnas y formato distintos al resto del dataset), así que quedó fuera de la carga. Consecuencia directa: **las improcedentes solo cubren Q2 (abr–jun)** mientras las procedentes cubren el semestre completo. Parecía un detalle menor de limpieza, pero terminó definiendo cómo se entrena y evalúa el estimador de mal uso — la cobertura dispareja entre tablas genera artefactos de evaluación que se retoman en la sección de metodología.
 
 ## La arquitectura
 
