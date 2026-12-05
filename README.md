@@ -124,6 +124,7 @@ Si algo truena, la [guía de instalación](docs/instalacion.md) tiene el detalle
 | [Dashboard](docs/dashboard.md) | Filtros y descripción de cada visualización. |
 | [Base de datos](docs/base-de-datos.md) | Esquema de las tablas y reglas de normalización. |
 | [Pipeline MLOps](docs/mlops.md) | Modelos, etapas MLOps, evaluación y monitoreo. |
+| [Evidencia de despliegue](docs/evidencia-despliegue.md) | Respuestas reales de los endpoints y capturas del modelo funcionando. |
 | [Plan del proyecto](docs/plan-mlops.md) | Diseño y decisiones del pipeline de ML. |
 | [Artículo en Medium](docs/medium-article.md) | Borrador del artículo técnico (misma historia, contada más suelto). |
 
